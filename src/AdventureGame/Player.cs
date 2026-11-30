@@ -27,7 +27,7 @@ public class Player
 
 		if (item is null)
 		{
-			message = $"There is no {itemName} here.";
+			message = $"There is no {itemName} in {CurrentRoom.Name}.";
 			return false;
 		}
 

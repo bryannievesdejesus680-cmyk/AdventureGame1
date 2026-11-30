@@ -237,4 +237,38 @@ public class Room
 
 		return null;
 	}
+	public TreasureChest? Chest { get; private set; }
+
+	public void PlaceChest(TreasureChest chest)
+	{
+		ArgumentNullException.ThrowIfNull(chest);
+
+		if (!ReferenceEquals(chest.Location, this))
+		{
+			throw new InvalidOperationException("Place the Chest in its designated room.");
+		}
+
+		if (Chest is not null)
+		{
+			throw new InvalidOperationException("This room already contains a Chest.");
+		}
+
+		Chest = chest;
+	}
+	public IOpenable? FindOpenable(string name)
+	{
+		Door? door = FindDoor(name);
+
+		if (door is not null)
+		{
+			return door;
+		}
+
+		if (Chest is not null && string.Equals(Chest.Name, name, StringComparison.OrdinalIgnoreCase))
+		{
+			return Chest;
+		}
+
+		return null;
+	}
 }

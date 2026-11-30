@@ -67,10 +67,17 @@ public class Program
 		Item ironKey = new Item(
 				"Iron Key",
 				"A cold iron key with a square bow.");
+		Item chestKey = new Item("Chest Key", "A small brass key with a carved handle.");
+		Item treasure = new Item("Treasure", "An ornate golden relic worth the journey.");
 
 		Door ironDoor = new Door("Iron Door", ironKey);
 		Weapon weapon = new Weapon("Weapon", "A balanced sword suited to fighting a Goblin.");
 		Potion potion = new Potion("Potion", "A small vial of restorative medicine.");
+
+		TreasureChest chest = new TreasureChest("Treasure Chest", innerHall, chestKey, treasure);
+
+		innerHall.PlaceItem(chestKey);
+		innerHall.PlaceChest(chest);
 
 		storage.PlaceItem(weapon);
 		workshop.PlaceItem(potion);
@@ -94,7 +101,7 @@ public class Program
 		new InteractCommand()
 	};
 
-		Console.WriteLine("Adventure Game — Specialized Item Use");
+		Console.WriteLine("Adventure Game — Treasure and Victory");
 		Console.WriteLine($"Commands: {GO} <direction>, {LOOK}, {TAKE} <item name>, " +
 			$"{DROP} <item name>, {USE} <item name>, {OPEN} <object name>, " +
 			$"{INTERACT} <object name>, {INVENTORY}, {QUIT}.");
@@ -170,6 +177,11 @@ public class Program
 			{
 				break;
 			}
+			if (player.Carries(treasure))
+			{
+				Console.WriteLine("You recovered the Treasure. Victory!");
+				break;
+			}
 
 		}
 
@@ -241,6 +253,11 @@ public class Program
 		{
 			string state = goblin.IsActive ? "active" : "defeated";
 			Console.WriteLine($"  Creature: {goblin.Name} ({state})");
+		}
+		if (room.Chest is TreasureChest chest)
+		{
+			string state = chest.IsOpen ? "open" : chest.IsLocked ? "locked" : "closed";
+			Console.WriteLine($"  Container: {chest.Name} ({state})");
 		}
 	}
 
