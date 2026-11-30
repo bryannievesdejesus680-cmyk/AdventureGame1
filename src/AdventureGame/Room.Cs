@@ -4,6 +4,11 @@ namespace AdventureGame;
 
 public class Room
 {
+	public const string NORTH = "NORTH";
+	public const string SOUTH = "SOUTH";
+	public const string EAST = "EAST";
+	public const string WEST = "WEST";
+	
 	public string Name { get; }
 	public string Description { get; set; }
 	private readonly List<Item> _items = new List<Item>();
@@ -174,5 +179,23 @@ public class Room
 
 		_doors.Add(direction, door);
 		neighbor._doors.Add(opposite, door);
+	}
+	public Lever? Lever { get; private set; }
+
+	public void PlaceLever(Lever lever)
+	{
+		ArgumentNullException.ThrowIfNull(lever);
+
+		if (!ReferenceEquals(lever.Location, this))
+		{
+			throw new InvalidOperationException("Place the Lever in its designated room.");
+		}
+
+		if (Lever is not null)
+		{
+			throw new InvalidOperationException("This room already contains a Lever.");
+		}
+
+		Lever = lever;
 	}
 }

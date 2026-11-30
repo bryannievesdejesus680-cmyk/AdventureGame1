@@ -34,8 +34,11 @@ public class Program
 		Room gallery = new Room("Gallery", "A long gallery lined with faded banners.");
 		Room archive = new Room("Archive", "An archive whose shelves hold dust-covered chronicles.", false);
 		Room storage = new Room("Storage", "A small storeroom with stacked wooden crates.");
+		Room workshop = new Room("Workshop", "A quiet workshop lined with tools and benches.");
+		Lever lever = new Lever("Lever", storage, workshop, NORTH);
+		storage.PlaceLever(lever);
 
-		// Connect rooms
+
 		entrance.Connect(EAST, gallery);
 		gallery.Connect(NORTH, archive);
 		gallery.Connect(EAST, storage);
@@ -72,20 +75,21 @@ public class Program
 
 		Player player = new Player(entrance);
 		IReadOnlyList<ICommand> commands = new ICommand[]
-		{
-		 new GoCommand(),
-		 new LookCommand(),
-		 new TakeCommand(),
-		 new DropCommand(),
-		 new InventoryCommand(),
-		 new UseCommand(),
-		 new OpenCommand()
-		};
+	{
+		new GoCommand(),
+		new LookCommand(),
+		new TakeCommand(),
+		new DropCommand(),
+		new InventoryCommand(),
+		new UseCommand(),
+		new OpenCommand(),
+		new InteractCommand()
+	};
 
-		Console.WriteLine("Adventure Game — Doors and Keys Lab");
+		Console.WriteLine("Adventure Game — Levers and Passages");
 		Console.WriteLine($"Commands: {GO} <direction>, {LOOK}, {TAKE} <item name>, " +
-		$"{DROP} <item name>, {USE} <item name>, {OPEN} <object name>, {INVENTORY}, {QUIT}.");
-
+			$"{DROP} <item name>, {USE} <item name>, {OPEN} <object name>, " +
+			$"{INTERACT} <object name>, {INVENTORY}, {QUIT}.");
 		ShowRoom(player);
 
 		// Main game loop
@@ -97,8 +101,8 @@ public class Program
 			if (normalized.Length == 0)
 			{
 				Console.WriteLine($"Enter {GO} <direction>, {LOOK}, {TAKE} <item name>, " +
-				$"{DROP} <item name>, {USE} <item name>, {OPEN} <object name>, {INVENTORY}, or {QUIT}.");
-				continue;
+				$"{DROP} <item name>, {USE} <item name>, {OPEN} <object name>, " +
+				$"{INTERACT} <object name>, {INVENTORY}, or {QUIT}.");
 			}
 
 			string[] words = normalized.Split((char[]?)null, StringSplitOptions.RemoveEmptyEntries);
@@ -117,12 +121,15 @@ public class Program
 				break;
 			}
 
+
 			ICommand? selected = FindCommand(verb, commands);
 
 			if (selected is null)
 			{
 				Console.WriteLine($"Unknown command. Use {GO} <direction>, {LOOK}, {TAKE} <item name>, " +
-				$"{DROP} <item name>, {USE} <item name>, {OPEN} <object name>, {INVENTORY}, or {QUIT}.");
+						$"{DROP} <item name>, {USE} <item name>, {OPEN} <object name>, " +
+						$"{INTERACT} <object name>, {INVENTORY}, or {QUIT}.");
+
 				continue;
 			}
 
@@ -131,7 +138,6 @@ public class Program
 				Console.WriteLine(syntaxMessage);
 				continue;
 			}
-
 
 			if (!HasLight(player))
 			{
@@ -213,6 +219,11 @@ public class Program
 				Console.WriteLine(
 						$"  {direction} door: {door.Name} ({state})");
 			}
+		}
+		if (room.Lever is Lever lever)
+		{
+			string state = lever.IsActivated ? "activated" : "inactive";
+			Console.WriteLine($"  Mechanism: {lever.Name} ({state})");
 		}
 	}
 
