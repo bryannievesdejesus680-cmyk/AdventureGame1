@@ -25,7 +25,7 @@ public class GoCommand : ICommand
 		{
 			Program.ShowRoom(player);
 		}
-		else
+		else if (!player.IsDefeated)
 		{
 			Console.WriteLine($"You remain in {player.CurrentRoom.Name}.");
 		}

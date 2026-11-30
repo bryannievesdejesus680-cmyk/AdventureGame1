@@ -37,11 +37,16 @@ public class Program
 		Room workshop = new Room("Workshop", "A quiet workshop lined with tools and benches.");
 		Lever lever = new Lever("Lever", storage, workshop, NORTH);
 		storage.PlaceLever(lever);
+		Room innerHall = new Room("Inner Hall", "A quiet hall behind the workshop.");
 
 
 		entrance.Connect(EAST, gallery);
 		gallery.Connect(NORTH, archive);
 		gallery.Connect(EAST, storage);
+		workshop.Connect(EAST, innerHall);
+
+		Goblin goblin = new Goblin("Goblin", workshop, EAST);
+		workshop.PlaceGoblin(goblin);
 
 		Item oldCoin = new Item(
 				"Old Coin",
@@ -86,7 +91,7 @@ public class Program
 		new InteractCommand()
 	};
 
-		Console.WriteLine("Adventure Game — Levers and Passages");
+		Console.WriteLine("Adventure Game — The Goblin Encounter");
 		Console.WriteLine($"Commands: {GO} <direction>, {LOOK}, {TAKE} <item name>, " +
 			$"{DROP} <item name>, {USE} <item name>, {OPEN} <object name>, " +
 			$"{INTERACT} <object name>, {INVENTORY}, {QUIT}.");
@@ -158,6 +163,10 @@ public class Program
 			}
 
 			selected.Execute(player, target);
+			if (player.IsDefeated)
+			{
+				break;
+			}
 
 		}
 
@@ -224,6 +233,11 @@ public class Program
 		{
 			string state = lever.IsActivated ? "activated" : "inactive";
 			Console.WriteLine($"  Mechanism: {lever.Name} ({state})");
+		}
+		foreach (Goblin goblin in room.Goblins)
+		{
+			string state = goblin.IsActive ? "active" : "defeated";
+			Console.WriteLine($"  Creature: {goblin.Name} ({state})");
 		}
 	}
 
@@ -301,9 +315,7 @@ public class Program
 
 		foreach (Item item in player.Inventory)
 		{
-			Console.WriteLine(
-					$"  - {item.Name}: {item.Description}");
+			Console.WriteLine($"  - {item.Name}: {item.Description}");
 		}
 	}
 }
-

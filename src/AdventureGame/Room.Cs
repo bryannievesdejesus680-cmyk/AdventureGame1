@@ -8,11 +8,13 @@ public class Room
 	public const string SOUTH = "SOUTH";
 	public const string EAST = "EAST";
 	public const string WEST = "WEST";
-	
+
 	public string Name { get; }
 	public string Description { get; set; }
 	private readonly List<Item> _items = new List<Item>();
 	private readonly Dictionary<string, Door> _doors = new Dictionary<string, Door>();
+	private readonly List<Goblin> _goblins = new List<Goblin>();
+	public IReadOnlyList<Goblin> Goblins => _goblins.AsReadOnly();
 	public bool IsLit { get; }
 
 	public IReadOnlyList<Item> Items => _items.AsReadOnly();
@@ -197,5 +199,42 @@ public class Room
 		}
 
 		Lever = lever;
+	}
+	public void PlaceGoblin(Goblin goblin)
+	{
+		ArgumentNullException.ThrowIfNull(goblin);
+
+		if (!ReferenceEquals(goblin.Location, this))
+		{
+			throw new InvalidOperationException("Place the Goblin in its designated room.");
+		}
+
+		if (GetNeighbor(goblin.GuardedDirection) is null)
+		{
+			throw new InvalidOperationException("A Goblin must guard an existing exit.");
+		}
+
+		foreach (Goblin existing in _goblins)
+		{
+			if (ReferenceEquals(existing, goblin) || existing.GuardedDirection == goblin.GuardedDirection)
+			{
+				throw new InvalidOperationException("This exit already has a Goblin guard.");
+			}
+		}
+
+		_goblins.Add(goblin);
+	}
+
+	public Goblin? FindActiveGuard(string direction)
+	{
+		foreach (Goblin goblin in _goblins)
+		{
+			if (goblin.IsActive && goblin.GuardedDirection == direction)
+			{
+				return goblin;
+			}
+		}
+
+		return null;
 	}
 }

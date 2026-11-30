@@ -5,6 +5,8 @@ public class Player
 {
 	public Room CurrentRoom { get; private set; }
 	public string? ReturnDirection { get; private set; }
+	public PlayerCondition Condition { get; private set; } = PlayerCondition.Healthy;
+	public bool IsDefeated { get; private set; }
 	private readonly List<Item> _inventory = new List<Item>();
 
 	public IReadOnlyList<Item> Inventory => _inventory.AsReadOnly();
@@ -79,6 +81,13 @@ public class Player
 			return false;
 		}
 
+		Goblin? guard = CurrentRoom.FindActiveGuard(direction);
+
+		if (guard is not null && guard.TryBlockPassage(this, direction, out message))
+		{
+			return false;
+		}
+
 		ReturnDirection = direction switch
 		{
 			NORTH => SOUTH,
@@ -91,5 +100,21 @@ public class Player
 		CurrentRoom = destination;
 		message = $"You move {direction} to {CurrentRoom.Name}.";
 		return true;
+	}
+	public void ReceiveGoblinAttack()
+	{
+		if (IsDefeated)
+		{
+			return;
+		}
+
+		if (Condition == PlayerCondition.Healthy)
+		{
+			Condition = PlayerCondition.Wounded;
+		}
+		else
+		{
+			IsDefeated = true;
+		}
 	}
 }
