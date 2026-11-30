@@ -69,8 +69,11 @@ public class Program
 				"A cold iron key with a square bow.");
 
 		Door ironDoor = new Door("Iron Door", ironKey);
+		Weapon weapon = new Weapon("Weapon", "A balanced sword suited to fighting a Goblin.");
+		Potion potion = new Potion("Potion", "A small vial of restorative medicine.");
 
-
+		storage.PlaceItem(weapon);
+		workshop.PlaceItem(potion);
 		gallery.PlaceItem(oldCoin);
 		gallery.PlaceItem(copperRing);
 		gallery.PlaceItem(lamp);
@@ -91,7 +94,7 @@ public class Program
 		new InteractCommand()
 	};
 
-		Console.WriteLine("Adventure Game — The Goblin Encounter");
+		Console.WriteLine("Adventure Game — Specialized Item Use");
 		Console.WriteLine($"Commands: {GO} <direction>, {LOOK}, {TAKE} <item name>, " +
 			$"{DROP} <item name>, {USE} <item name>, {OPEN} <object name>, " +
 			$"{INTERACT} <object name>, {INVENTORY}, {QUIT}.");

@@ -26,13 +26,8 @@ public class UseCommand : ICommand
 			return;
 		}
 
-		if (selectedItem is Lamp lamp)
-		{
-			Console.WriteLine(lamp.Toggle(player.CurrentRoom));
-			return;
-		}
-
-		Console.WriteLine($"You cannot use the {selectedItem.Name}.");
+		selectedItem.TryUse(player, out string message);
+		Console.WriteLine(message);
 	}
 
 	public string DescribeInterruptedAttempt()

@@ -117,4 +117,44 @@ public class Player
 			IsDefeated = true;
 		}
 	}
+	public bool Carries(Item item)
+	{
+		foreach (Item carried in _inventory)
+		{
+			if (ReferenceEquals(carried, item))
+			{
+				return true;
+			}
+		}
+
+		return false;
+	}
+	public bool TryRecoverWithPotion(Potion potion, out string message)
+	{
+		ArgumentNullException.ThrowIfNull(potion);
+
+		if (IsDefeated)
+		{
+			message = "A defeated player cannot use a Potion.";
+			return false;
+		}
+
+		if (!Carries(potion))
+		{
+			message = $"You must carry the {potion.Name} to use it.";
+			return false;
+		}
+
+		if (Condition == PlayerCondition.Healthy)
+		{
+			message = "You are already Healthy. The Potion is not needed.";
+			return false;
+		}
+
+		int index = _inventory.FindIndex(item => ReferenceEquals(item, potion));
+		_inventory.RemoveAt(index);
+		Condition = PlayerCondition.Healthy;
+		message = "You drink the Potion and recover. You are Healthy.";
+		return true;
+	}
 }
