@@ -5,6 +5,12 @@ using System.Collections.Generic;
 
 public class Program
 {
+
+	public const string NORTH = "NORTH";
+	public const string SOUTH = "SOUTH";
+	public const string EAST = "EAST";
+	public const string WEST = "WEST";
+
 	public const string QUIT = "QUIT";
 	public const string GO = "GO";
 	public const string OPEN = "OPEN";

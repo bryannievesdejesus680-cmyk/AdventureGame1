@@ -10,8 +10,8 @@ public class Item
 		if (string.IsNullOrWhiteSpace(name))
 		{
 			throw new ArgumentException(
-					"Item name cannot be blank.",
-					nameof(name));
+				"Item name cannot be blank.",
+				nameof(name));
 		}
 
 		Name = name;

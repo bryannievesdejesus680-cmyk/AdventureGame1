@@ -49,16 +49,19 @@ public class Player
 
 	public bool TryDrop(string itemName, out string message)
 	{
-		Item? item = FindItem(itemName);
+		int matchIndex = _inventory.FindIndex(item =>
+				string.Equals(item.Name, itemName,
+						StringComparison.OrdinalIgnoreCase));
 
-		if (item is null)
+		if (matchIndex < 0)
 		{
-			message = $"You do not have {itemName}.";
+			message = $"You are not carrying {itemName}.";
 			return false;
 		}
 
+		Item item = _inventory[matchIndex];
 		CurrentRoom.PlaceItem(item);
-		_inventory.Remove(item);
+		_inventory.RemoveAt(matchIndex);
 
 		message = $"You drop the {item.Name}.";
 		return true;

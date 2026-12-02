@@ -2,6 +2,16 @@ namespace AdventureGame.Tests;
 
 public class ItemTests
 {
+	[Theory]
+	[InlineData(null)]
+	[InlineData("")]
+	[InlineData("  ")]
+	public void Constructor_RejectsBlankNames(string? name)
+	{
+		Assert.Throws<ArgumentException>(
+			() => new Item(name!, "A collectible."));
+	}
+
 	[Fact]
 	public void TwoIndependentItemsCanShareAName()
 	{
@@ -27,6 +37,7 @@ public class ItemTests
 		Assert.Equal(2, gallery.Items.Count);
 		Assert.Same(coin, gallery.Items[0]);
 		Assert.Same(ring, gallery.Items[1]);
+		Assert.Same(coin, gallery.FindItem("old coin"));
 		Assert.Throws<InvalidOperationException>(() => gallery.PlaceItem(coin));
 		Assert.Equal(2, gallery.Items.Count);
 		Assert.Same(coin, gallery.Items[0]);
@@ -71,6 +82,8 @@ public class ItemTests
 			roomAccess.Add(new Item("Copper Ring", "A copper ring.")));
 		Assert.Throws<NotSupportedException>(() =>
 			inventoryAccess.Add(new Item("Brass Token", "A brass token.")));
+		Assert.Throws<NotSupportedException>(() => roomAccess.Remove(coin));
+		Assert.Throws<NotSupportedException>(() => inventoryAccess.Remove(coin));
 		Assert.Single(roomView);
 		Assert.Same(coin, roomView[0]);
 		Assert.Empty(inventoryView);
