@@ -5,7 +5,7 @@ namespace AdventureGame;
 
 public class UseCommand : ICommand
 {
-	public string Verb => ICommand.USE;
+	public string Verb => Program.USE;
 
 	public static bool TryParseArguments(string arguments,
 			out string itemName, out string? targetName)
