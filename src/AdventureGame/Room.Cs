@@ -187,7 +187,7 @@ public class Room
 		neighbor._doors.Add(opposite, door);
 	}
 
-	
+
 
 	public void PlaceLever(Lever lever)
 	{
@@ -220,13 +220,19 @@ public class Room
 	}
 
 
+
 	public void PlaceGoblin(Goblin goblin)
 	{
 		ArgumentNullException.ThrowIfNull(goblin);
 
-		if (!ReferenceEquals(goblin.Location, this))
+		if (string.IsNullOrWhiteSpace(goblin.Name))
 		{
-			throw new InvalidOperationException("Place the Goblin in its designated room.");
+			throw new ArgumentException("A Goblin must have a name.", nameof(goblin));
+		}
+
+		if (FindGoblin(goblin.Name) is not null)
+		{
+			throw new InvalidOperationException("A Goblin with that name already exists in this room.");
 		}
 
 		if (GetNeighbor(goblin.GuardedDirection) is null)
@@ -236,7 +242,8 @@ public class Room
 
 		foreach (Goblin existing in _goblins)
 		{
-			if (ReferenceEquals(existing, goblin) || existing.GuardedDirection == goblin.GuardedDirection)
+			if (ReferenceEquals(existing, goblin) ||
+					existing.GuardedDirection == goblin.GuardedDirection)
 			{
 				throw new InvalidOperationException("This exit already has a Goblin guard.");
 			}
@@ -245,11 +252,11 @@ public class Room
 		_goblins.Add(goblin);
 	}
 
-	public Goblin? FindActiveGuard(string direction)
+	public Goblin? FindGoblin(string name)
 	{
 		foreach (Goblin goblin in _goblins)
 		{
-			if (goblin.IsActive && goblin.GuardedDirection == direction)
+			if (string.Equals(goblin.Name, name, StringComparison.OrdinalIgnoreCase))
 			{
 				return goblin;
 			}
@@ -257,6 +264,29 @@ public class Room
 
 		return null;
 	}
+
+	public Goblin? FindGuard(string direction)
+	{
+		foreach (Goblin goblin in _goblins)
+		{
+			if (goblin.GuardedDirection == direction)
+			{
+				return goblin;
+			}
+		}
+
+		return null;
+	}
+
+	public Goblin? FindActiveGuard(string direction)
+	{
+		Goblin? goblin = FindGuard(direction);
+
+		return goblin is not null && goblin.IsActive
+				? goblin
+				: null;
+	}
+
 	public TreasureChest? Chest { get; private set; }
 
 	public void PlaceChest(TreasureChest chest)

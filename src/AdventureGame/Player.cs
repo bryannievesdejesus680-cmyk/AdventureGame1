@@ -1,24 +1,33 @@
-using static Program;
+
+using System;
+using System.Collections.Generic;
+using static AdventureGame.Room;
+
 namespace AdventureGame;
 
 public class Player
 {
 	public Room CurrentRoom { get; private set; }
 	public string? ReturnDirection { get; private set; }
-	public PlayerCondition Condition { get; private set; } = PlayerCondition.Healthy;
-	public bool IsDefeated { get; private set; }
+
+	public PlayerHealth Health { get; private set; } = PlayerHealth.Healthy;
+	public bool IsDefeated => Health == PlayerHealth.Defeated;
+
 	private readonly List<Item> _inventory = new List<Item>();
 
 	public IReadOnlyList<Item> Inventory => _inventory.AsReadOnly();
 
 	public Player(Room startingRoom)
 	{
-		CurrentRoom = startingRoom ?? throw new ArgumentNullException(nameof(startingRoom));
+		CurrentRoom = startingRoom ??
+				throw new ArgumentNullException(nameof(startingRoom));
 	}
+
 	public Item? FindItem(string itemName)
 	{
 		return _inventory.Find(item =>
-		string.Equals(item.Name, itemName, StringComparison.OrdinalIgnoreCase));
+				string.Equals(item.Name, itemName,
+						StringComparison.OrdinalIgnoreCase));
 	}
 
 	public bool TryTake(string itemName, out string message)
@@ -37,8 +46,6 @@ public class Player
 		message = $"You take the {item.Name}.";
 		return true;
 	}
-
-
 
 	public bool TryDrop(string itemName, out string message)
 	{
@@ -59,7 +66,16 @@ public class Player
 
 	public bool TryMove(string direction, out string message)
 	{
-		if (direction != NORTH && direction != SOUTH && direction != EAST && direction != WEST)
+		return TryMove(direction, out message, out _);
+	}
+
+	public bool TryMove(string direction, out string message,
+			out bool fatalEncounter)
+	{
+		fatalEncounter = false;
+
+		if (direction != NORTH && direction != SOUTH &&
+				direction != EAST && direction != WEST)
 		{
 			message = $"Unknown direction {direction}. Choose {NORTH}, {SOUTH}, {EAST}, or {WEST}.";
 			return false;
@@ -81,9 +97,11 @@ public class Player
 			return false;
 		}
 
-		Goblin? guard = CurrentRoom.FindActiveGuard(direction);
+		Goblin? guard = CurrentRoom.FindGuard(direction);
 
-		if (guard is not null && guard.TryBlockPassage(this, direction, out message))
+		if (guard is not null &&
+				guard.TryBlockPassage(this, direction,
+						out message, out fatalEncounter))
 		{
 			return false;
 		}
@@ -94,29 +112,29 @@ public class Player
 			SOUTH => NORTH,
 			EAST => WEST,
 			WEST => EAST,
-			_ => throw new InvalidOperationException("Unsupported movement direction.")
+			_ => throw new InvalidOperationException(
+					"Unsupported movement direction.")
 		};
 
 		CurrentRoom = destination;
 		message = $"You move {direction} to {CurrentRoom.Name}.";
 		return true;
 	}
-	public void ReceiveGoblinAttack()
-	{
-		if (IsDefeated)
-		{
-			return;
-		}
 
-		if (Condition == PlayerCondition.Healthy)
-		{
-			Condition = PlayerCondition.Wounded;
-		}
-		else
-		{
-			IsDefeated = true;
-		}
+	public void Defeat()
+	{
+		Health = PlayerHealth.Defeated;
 	}
+
+	public PlayerHealth ReceiveGoblinAttack()
+	{
+		Health = Health == PlayerHealth.Healthy
+				? PlayerHealth.Wounded
+				: PlayerHealth.Defeated;
+
+		return Health;
+	}
+
 	public bool Carries(Item item)
 	{
 		foreach (Item carried in _inventory)
@@ -129,6 +147,7 @@ public class Player
 
 		return false;
 	}
+
 	public bool TryRecoverWithPotion(Potion potion, out string message)
 	{
 		ArgumentNullException.ThrowIfNull(potion);
@@ -145,15 +164,18 @@ public class Player
 			return false;
 		}
 
-		if (Condition == PlayerCondition.Healthy)
+		if (Health == PlayerHealth.Healthy)
 		{
 			message = "You are already Healthy. The Potion is not needed.";
 			return false;
 		}
 
-		int index = _inventory.FindIndex(item => ReferenceEquals(item, potion));
+		int index = _inventory.FindIndex(
+				item => ReferenceEquals(item, potion));
+
 		_inventory.RemoveAt(index);
-		Condition = PlayerCondition.Healthy;
+		Health = PlayerHealth.Healthy;
+
 		message = "You drink the Potion and recover. You are Healthy.";
 		return true;
 	}

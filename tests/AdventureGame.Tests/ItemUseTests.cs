@@ -58,7 +58,7 @@ public class ItemUseTests
 		Room workshop = new Room("Workshop", "A lit workshop.");
 		Room hall = new Room("Inner Hall", "A lit hall.");
 		workshop.Connect(Room.EAST, hall);
-		Goblin goblin = new Goblin("Goblin", workshop, Room.EAST);
+		Goblin goblin = new Goblin("Goblin", Room.EAST);
 		workshop.PlaceGoblin(goblin);
 		Potion potion = new Potion("Potion", "A healing vial.");
 		Item coin = new Item("Old Coin", "A worn coin.");
@@ -68,12 +68,12 @@ public class ItemUseTests
 		Assert.True(player.TryTake("Potion", out _));
 		Assert.True(player.TryTake("Old Coin", out _));
 		Assert.False(player.TryMove(Room.EAST, out _));
-		Assert.Equal(PlayerCondition.Wounded, player.Condition);
+		Assert.Equal(PlayerHealth.Wounded, player.Health);
 
 		Item selected = potion;
 		Assert.True(selected.TryUse(player, out string message));
 		Assert.Contains("Healthy", message);
-		Assert.Equal(PlayerCondition.Healthy, player.Condition);
+		Assert.Equal(PlayerHealth.Healthy, player.Health);
 		Assert.False(player.Carries(potion));
 		Assert.DoesNotContain(potion, player.Inventory);
 		Assert.True(player.Carries(coin));
@@ -87,7 +87,7 @@ public class ItemUseTests
 		Room workshop = new Room("Workshop", "A lit workshop.");
 		Room hall = new Room("Inner Hall", "A lit hall.");
 		workshop.Connect(Room.EAST, hall);
-		Goblin goblin = new Goblin("Goblin", workshop, Room.EAST);
+		Goblin goblin = new Goblin("Goblin", Room.EAST);
 		workshop.PlaceGoblin(goblin);
 		Potion potion = new Potion("Potion", "A healing vial.");
 		workshop.PlaceItem(potion);
@@ -96,14 +96,14 @@ public class ItemUseTests
 
 		Assert.False(potion.TryUse(player, out string healthy));
 		Assert.Contains("not needed", healthy);
-		Assert.Equal(PlayerCondition.Healthy, player.Condition);
+		Assert.Equal(PlayerHealth.Healthy, player.Health);
 		Assert.True(player.Carries(potion));
 
 		Assert.True(player.TryDrop("Potion", out _));
 		Assert.False(player.TryMove(Room.EAST, out _));
-		Assert.Equal(PlayerCondition.Wounded, player.Condition);
+		Assert.Equal(PlayerHealth.Wounded, player.Health);
 		Assert.False(potion.TryUse(player, out _));
-		Assert.Equal(PlayerCondition.Wounded, player.Condition);
+		Assert.Equal(PlayerHealth.Wounded, player.Health);
 		Assert.Contains(potion, workshop.Items);
 	}
 
@@ -113,14 +113,14 @@ public class ItemUseTests
 		Room workshop = new Room("Workshop", "A lit workshop.");
 		Room hall = new Room("Inner Hall", "A lit hall.");
 		workshop.Connect(Room.EAST, hall);
-		Goblin goblin = new Goblin("Goblin", workshop, Room.EAST);
+		Goblin goblin = new Goblin("Goblin", Room.EAST);
 		workshop.PlaceGoblin(goblin);
 		Weapon weapon = new Weapon("Weapon", "A sword.");
 		workshop.PlaceItem(weapon);
 		Player player = new Player(workshop);
 		Assert.True(player.TryTake("Weapon", out _));
 		Assert.False(player.TryMove(Room.EAST, out _));
-		Assert.Equal(PlayerCondition.Wounded, player.Condition);
+		Assert.Equal(PlayerHealth.Wounded, player.Health);
 
 		Item selected = weapon;
 		Assert.True(selected.TryUse(player, out string message));
@@ -128,13 +128,13 @@ public class ItemUseTests
 		Assert.False(goblin.IsActive);
 		Assert.Null(workshop.FindActiveGuard(Room.EAST));
 		Assert.True(player.Carries(weapon));
-		Assert.Equal(PlayerCondition.Wounded, player.Condition);
+		Assert.Equal(PlayerHealth.Wounded, player.Health);
 		Assert.False(selected.TryUse(player, out string repeated));
 		Assert.Contains("Nothing happens", repeated);
 		Assert.True(player.TryMove(Room.EAST, out _));
 		Assert.Same(hall, player.CurrentRoom);
 		Assert.Equal(Room.WEST, player.ReturnDirection);
-		Assert.Equal(PlayerCondition.Wounded, player.Condition);
+		Assert.Equal(PlayerHealth.Wounded, player.Health);
 	}
 
 	[Fact]
@@ -143,7 +143,7 @@ public class ItemUseTests
 		Room workshop = new Room("Workshop", "A lit workshop.");
 		Room hall = new Room("Inner Hall", "A lit hall.");
 		workshop.Connect(Room.EAST, hall);
-		Goblin goblin = new Goblin("Goblin", workshop, Room.EAST);
+		Goblin goblin = new Goblin("Goblin", Room.EAST);
 		Weapon weapon = new Weapon("Weapon", "A sword.");
 		Player local = new Player(workshop);
 		Player remote = new Player(hall);

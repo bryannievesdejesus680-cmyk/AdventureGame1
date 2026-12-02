@@ -1,3 +1,4 @@
+
 namespace AdventureGame;
 
 public class GoCommand : ICommand
@@ -18,14 +19,14 @@ public class GoCommand : ICommand
 
 	public void Execute(Player player, string target)
 	{
-		bool moved = player.TryMove(target, out string message);
+		bool moved = player.TryMove(target, out string message, out bool fatalEncounter);
 		Console.WriteLine(message);
 
 		if (moved)
 		{
 			Program.ShowRoom(player);
 		}
-		else if (!player.IsDefeated)
+		else if (!fatalEncounter)
 		{
 			Console.WriteLine($"You remain in {player.CurrentRoom.Name}.");
 		}

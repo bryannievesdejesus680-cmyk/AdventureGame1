@@ -45,7 +45,7 @@ public class Program
 		gallery.Connect(EAST, storage);
 		workshop.Connect(EAST, innerHall);
 
-		Goblin goblin = new Goblin("Goblin", workshop, EAST);
+		Goblin goblin = new Goblin("Goblin", EAST);
 		workshop.PlaceGoblin(goblin);
 
 		Item oldCoin = new Item(
@@ -155,6 +155,9 @@ public class Program
 				continue;
 			}
 
+
+			bool interrupted = false;
+
 			if (!HasLight(player))
 			{
 				bool safeRetreat =
@@ -169,15 +172,21 @@ public class Program
 				{
 					Console.WriteLine(selected.DescribeInterruptedAttempt());
 					Console.WriteLine("A Grue devours you. You have been defeated.");
-					break;
+					player.Defeat();
+					interrupted = true;
 				}
 			}
 
-			selected.Execute(player, target);
+			if (!interrupted)
+			{
+				selected.Execute(player, target);
+			}
+
 			if (player.IsDefeated)
 			{
 				break;
 			}
+
 			if (player.Carries(treasure))
 			{
 				Console.WriteLine("You recovered the Treasure. Victory!");
