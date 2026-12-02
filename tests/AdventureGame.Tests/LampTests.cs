@@ -45,7 +45,7 @@ public class LampTests
 		Room gallery = new Room("Gallery", "A lit gallery.");
 		Room archive = new Room("Archive", "A dark archive.", false);
 
-		gallery.Connect(Program.NORTH, archive);
+		gallery.Connect(Room.NORTH, archive);
 		archive.PlaceItem(new Item("Brass Token", "A heavy brass token."));
 
 		Lamp lamp = new Lamp("Lamp", "A sturdy oil lamp.");
@@ -56,7 +56,7 @@ public class LampTests
 		Assert.True(player.TryTake("Lamp", out _));
 		new UseCommand().Execute(player, "Lamp");
 
-		Assert.True(player.TryMove(Program.NORTH, out _));
+		Assert.True(player.TryMove(Room.NORTH, out _));
 		Assert.True(Program.HasLight(player));
 		Assert.Contains("Archive: A dark archive.", CaptureRoomOutput(player));
 
