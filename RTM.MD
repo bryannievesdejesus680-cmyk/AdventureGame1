@@ -2,7 +2,7 @@
 
 Document: RTM
 
-Revision: 3.1 — Lesson 03 build, automated tests, and manual scenarios verified
+Revision: 4.1 — Lesson 04 command refactoring implemented; verification pending
 
 Updated: 2026-12-02
 
@@ -17,13 +17,14 @@ materials currently available:
 - Lesson 01 — Dungeon and Player (v2.0.1)
 - Lesson 02 — Items, Take, Drop, and Inventory (v3.1.2)
 - Lesson 03 — State, Darkness, and the Grue (v4.4.2)
+- Lesson 04 — Command Refactoring (v3.2.0)
 - Lesson 07 — Levers and World-State (v3.5.0)
 - Lesson 08 — Goblins (v3.8.0)
 - Lesson 09 — Potions and Weapons (v1.7.1)
 
-Source coverage limitation: Lessons 01–03, 07–09 are available and mapped
+Source coverage limitation: Lessons 01–04, 07–09 are available and mapped
 to the extent supported by their documents and the cumulative source
-project. Lessons 04–06 remain unavailable, so their requirement mappings
+project. Lessons 05–06 remain unavailable, so their requirement mappings
 are not inferred or fabricated. This is a consolidated working RTM, not a
 claim that every GDD requirement has been assessed.
 
@@ -79,7 +80,7 @@ gameplay observations were not claimed as executed in that lesson.
 | 01 — Dungeon and Player                        | Yes                               | Room graph, Player location and movement, LOOK, command/input handling.                                       | Preserve partial statuses where the lesson itself describes an introductory slice.                                                                                                                                                                                                 |
 | 02 — Items, Take, Drop, and Inventory (v3.1.2) | Yes                               | AGB-FR-008–011 and AGB-RULE-001–003; Item identity, Room.Items, Player.Inventory, TAKE, DROP and persistence. | Corrective package verified on 2026-12-02: build passed; 88/88 tests passed; all five prescribed Lesson 02 manual scenarios passed, including positive transfers, DROP/travel/retake, case-insensitive multiword names, and rejected/malformed commands with unchanged room state. |
 | 03 — State, Darkness, and the Grue (v4.4.2) | Yes | AGB-FR-005, AGB-FR-006, AGB-FR-024–025 and AGB-NFR-006; Room.IsLit, dark-room concealment, Player.ReturnDirection, syntax-before-hazard ordering, command-specific Grue narration, safe retreat, QUIT and EOF. | Lesson 03 implementation and targeted regression tests verified on 2026-12-02: dotnet build passed, 98/98 xUnit tests passed, and manual dark-room concealment, safe retreat, fatal Grue interruption, and syntax-before-hazard rejection passed. |
-| 04                                             | No                                | Not mapped.                                                                                                   | Add its GDD references, implementation and evidence when the lesson source is available.                                                                                                                                                                                           |
+| 04 — Command Refactoring (v3.2.0)             | Yes                               | AGB-FR-001–006, AGB-FR-008–011, AGB-FR-024–025, AGB-NFR-001–003, AGB-NFR-005–006 and AGB-RULE-001–003; ICommand contract, five gameplay command objects, interface lookup/dispatch, command-specific interruption narration, centralized Grue rule and Program-owned QUIT. | Implementation and focused regression tests added on 2026-12-02. Build, automated tests and manual scenarios remain pending execution in a .NET 10 environment; no pass is claimed for this lesson. |
 | 05                                             | No                                | Not mapped.                                                                                                   | Add its GDD references, implementation and evidence when the lesson source is available.                                                                                                                                                                                           |
 | 06                                             | No                                | Not mapped. Lesson 07 identifies Lesson 06 v3.2.0 as its inherited baseline and describes the Iron Door.      | Add the original Lesson 06 traceability details and evidence when the lesson source is available.                                                                                                                                                                                  |
 | 07 — Levers and World-State                    | Yes                               | Lever, INTERACT, dynamic reciprocal passage, visibility and Grue integration.                                 | Execute the lesson’s expected tests and manual scenarios; record observed outcomes.                                                                                                                                                                                                |
@@ -174,9 +175,12 @@ manual scenarios have been executed.
     retreat and fatal encounter scenarios.
 5.  Run Lesson 09’s Lamp, healthy/wounded Potion, Weapon defeat,
     unavailable target, repeat-use and Grue-precedence scenarios.
-6.  Obtain Lessons 04–06 and add their explicit GDD mappings without
+6.  Run Lesson 04's `dotnet build`, `dotnet test`, and prescribed
+    manual scenarios on the new `lesson-04` branch. Record observed
+    results before changing its verification status.
+7.  Obtain Lessons 05–06 and add their explicit GDD mappings without
     guessing.
-7.  Update each status only when its complete requirement scope has
+8.  Update each status only when its complete requirement scope has
     supporting evidence; keep PARTIAL where broader game/course
     requirements remain unfinished.
 
@@ -244,9 +248,61 @@ cumulative project root (`AdventureGame1-lesson-10`, .NET 10.0.11):
   configuration. The source project was tested locally; the integration
   into the existing GitHub repository is recorded in its own commit.
 
-Document note: This revision preserves the original Lesson 08
-verification record and the completed Lesson 02 verification record,
-adds the Lesson 03 source mapping and targeted regression coverage, and
-records the user’s current 98/98 automated test result and observed
-manual outcomes. PARTIAL or UNVERIFIED statuses remain where the complete
-requirement scope has not yet been verified.
+
+## 9. Lesson 04 source review and implementation record (2026-12-02)
+
+The uploaded Lesson 04 — Command Refactoring v3.2.0 was compared with
+the cumulative GitHub baseline. The baseline already contained the five
+gameplay command classes, the `ICommand` contract, interface-based
+lookup and dispatch, and command-specific interrupted-attempt narration.
+The integration aligns the existing architecture with the lesson rather
+than duplicating or replacing later command functionality.
+
+Changes committed on the new `lesson-04` branch:
+
+- `ICommand` retains the shared gameplay-command contract and owns the
+  GO, LOOK, TAKE, DROP and INVENTORY constants. `QUIT` remains a
+  session-level constant owned by `Program`.
+- `Program` uses its existing static imports of `ICommand` and
+  `Room` for gameplay verbs and cardinal directions. Duplicate
+  Program-level constants for those five verbs and four directions
+  have been removed.
+- The existing `IReadOnlyList<ICommand>`, `FindCommand`, per-command
+  syntax validation, central Grue decision, safe-retreat rule,
+  Lamp-reactivation exception, defeat handling, victory handling and
+  normal `selected.Execute` dispatch remain intact.
+- The later USE, OPEN and INTERACT command implementations remain in
+  the command collection. Door, Lever, Goblin, Potion, Weapon and
+  Treasure functionality has not been replaced.
+- `CommandDispatchTests` now imports interface and Room constants
+  directly. Tests that used Program's duplicated direction constants
+  now refer to `Room` constants.
+- `GrueCommandTests` adds the Lesson 04 narration/suppressed-effects
+  test for GO, INVENTORY and TAKE, and the unknown-verb-in-darkness
+  rejection followed by safe retreat.
+- Existing Lesson 02 and Lesson 03 verification records and the prior
+  98/98 test evidence are preserved as historical evidence for those
+  earlier updates; they are not presented as a current Lesson 04 run.
+
+Verification limitation:
+
+- The current execution environment does not have the .NET SDK
+  installed. Consequently, `dotnet build`, `dotnet test`, and the
+  Lesson 04 manual console scenarios have not been executed here.
+- No build or test pass is claimed for this Lesson 04 commit.
+- Lesson 04 verification remains pending. Run the commands and
+  scenarios in the lesson guide from the repository root before treating
+  this lesson's changes as verified.
+
+The Lesson 04 acceptance scope is behavior-preserving command
+refactoring: five gameplay commands implement `ICommand`; command
+lookup and normal execution use interface references; command-specific
+Grue narration is polymorphic; `Program` retains centralized hazard
+coordination and voluntary `QUIT`; and Player/Room continue to own
+domain state and invariants.
+
+Document note: This revision preserves all earlier lesson records,
+adds the Lesson 04 source mapping and compatibility-preserving
+refactoring record, and explicitly leaves Lesson 04 verification
+pending until an actual .NET 10 build, test run and manual review are
+recorded.
