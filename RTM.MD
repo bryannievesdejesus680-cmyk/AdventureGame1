@@ -2,7 +2,7 @@
 
 Document: RTM
 
-Revision: 2.3 — Lesson 02 manual verification completed
+Revision: 3.1 — Lesson 03 build, automated tests, and manual scenarios verified
 
 Updated: 2026-12-02
 
@@ -16,15 +16,16 @@ materials currently available:
 
 - Lesson 01 — Dungeon and Player (v2.0.1)
 - Lesson 02 — Items, Take, Drop, and Inventory (v3.1.2)
+- Lesson 03 — State, Darkness, and the Grue (v4.4.2)
 - Lesson 07 — Levers and World-State (v3.5.0)
 - Lesson 08 — Goblins (v3.8.0)
 - Lesson 09 — Potions and Weapons (v1.7.1)
 
-Source coverage limitation: Lesson 02 v3.1.2 is now available and mapped
-below. Lesson documents 03–06 remain unavailable in the reviewed project
-package, so their requirement mappings are not inferred or fabricated.
-This is a consolidated working RTM, not a claim that every GDD
-requirement has been assessed.
+Source coverage limitation: Lessons 01–03, 07–09 are available and mapped
+to the extent supported by their documents and the cumulative source
+project. Lessons 04–06 remain unavailable, so their requirement mappings
+are not inferred or fabricated. This is a consolidated working RTM, not a
+claim that every GDD requirement has been assessed.
 
 ## 2. Status definitions
 
@@ -47,8 +48,8 @@ gameplay observations were not claimed as executed in that lesson.
 | AGB-FR-002              | Describe a visible room when entered or inspected.                                                                                                               | Program.ShowRoom, room descriptions on movement and LOOK, and Player-aware room display. Later lessons add visible room contents such as Levers, Items and creatures. | Lesson 01 manual LOOK and movement scenarios; Lesson 07 visible Storage / dark Archive checks are specified.                                                                                                                                                                                                                                  | PARTIAL                | The introductory room-description slice is present; the available evidence does not establish the complete visibility/display scope as fully verified.                          |
 | AGB-FR-003              | Move through an available exit with GO <direction>.                                                                                                              | Player.TryMove, GoCommand, reciprocal Room connections; Door- and Goblin-aware movement; movement after Weapon defeats the Goblin.                                    | Original RTM records blocked movement and wounded-retreat tests as passed. Lesson 09 post-defeat traversal scenario is specified as expected.                                                                                                                                                                                                 | IMPLEMENTED—VERIFIED   | Verified movement behavior is recorded in the original RTM; the new Lesson 09 end-to-end sequence remains unverified.                                                           |
 | AGB-FR-004              | Reject unavailable movement and retain the current room.                                                                                                         | Player.TryMove; missing-neighbor and invalid-direction handling; guarded movement preserves CurrentRoom and ReturnDirection.                                          | Original RTM records blocked movement and wounded-retreat tests as passed. Lesson 01 also specifies accepted/rejected movement tests.                                                                                                                                                                                                         | IMPLEMENTED—VERIFIED   | Preserve the distinction between an absent exit and a present exit blocked by a Door or Goblin.                                                                                 |
-| AGB-FR-005              | Conceal room descriptions and contents when the room is not visible.                                                                                             | Player-aware Program.ShowRoom and illumination checks; dark-room contents remain concealed.                                                                           | Original RTM records dark-room visibility tests as passed; Lesson 08 identifies dark-room visibility regression tests.                                                                                                                                                                                                                        | IMPLEMENTED—VERIFIED   | The recorded evidence covers concealment of room contents in darkness.                                                                                                          |
-| AGB-FR-006              | Apply the Grue hazard to well-formed unsafe commands before normal command execution.                                                                            | Central command-start Grue check; command syntax validation precedes the hazard; normal command execution follows only when safe.                                     | Original RTM records Grue regression tests as passed. Lesson 09 specifies unsafe USE and Lamp exception scenarios, but does not claim those new tests were executed.                                                                                                                                                                          | IMPLEMENTED—VERIFIED   | Existing Grue behavior is recorded as verified. Lesson 09’s additional USE regression scenarios still need execution evidence.                                                  |
+| AGB-FR-005 | An unlit dark room conceals its normal description and contents. | Room.IsLit; Archive is constructed normally dark; Program.HasLight and Program.ShowRoom return before printing normal room details when no light source is active. Later Lamp behavior can illuminate the same Room without changing its identity or contents. | DarknessStateTests.RoomLighting_PreservesDefaultAndAllowsDarkArchive; LampTests.ActiveLamp_IlluminatesArchiveAfterDropAndCanBeRecovered; Lesson03DarknessGrueTests.DarkArchive_HidesItsDescriptionAndContentsOnEntry passed in the 98/98 xUnit run (2026-12-02). Manual run: GO EAST, GO NORTH displayed only “It is dark. You cannot see the room or its contents.” | IMPLEMENTED—VERIFIED | Dark Archive concealment was confirmed by automated tests and the manual console run. |
+| AGB-FR-006 | Recognized, well-formed gameplay attempts begun in unlit darkness cause Grue defeat even if they would fail; actual retreat and QUIT remain safe. | Program.Main validates the command verb and argument shape, then applies one central hazard check before ICommand.Execute. Player.ReturnDirection identifies the actual return direction after successful movement. Later Lamp reactivation is an additional safe exception. | Lesson03DarknessGrueTests cover well-formed GO, TAKE, DROP, LOOK and INVENTORY attempts, malformed/unknown input (including missing arguments and QUIT EXTRA), safe retreat and QUIT/EOF; existing GrueCommandTests cover later USE, OPEN and INTERACT commands. All passed in the 98/98 xUnit run (2026-12-02). Manual runs confirmed safe GO SOUTH, fatal LOOK in darkness, and syntax rejection for LOOK EXTRA before the hazard. | IMPLEMENTED—VERIFIED | Syntax validation precedes the darkness hazard; the actual return direction remains safe; recognized well-formed attempts in darkness trigger the Grue. |
 | AGB-FR-007              | A carried Lamp controls illumination.                                                                                                                            | Lamp behavior and Program.HasLight; Lamp-specific TryUse override and safe illumination reactivation behavior.                                                        | Lesson 09 specifies Lamp toggle, possession, multiple-light and darkness regression tests as expected.                                                                                                                                                                                                                                        | IMPLEMENTED—UNVERIFIED | The implementation is described; the available Lesson 09 document does not record its new tests as executed.                                                                    |
 | AGB-FR-008              | A room may contain zero or more collectible items.                                                                                                               | Room.Items, PlaceItem, FindItem, RemoveItem, and Program.ShowRoom.                                                                                                    | ItemTests room membership, identity, duplicate-placement and read-only-view checks passed within the 88/88 xUnit run (2026-12-02); console output showed the Gallery and Archive contents.                                                                                                                                                    | IMPLEMENTED—VERIFIED   | Room item collections are encapsulated and displayed; Archive visibility in the manual run was provided by the carried, illuminated Lamp.                                       |
 | AGB-FR-009              | The player can take an item from the current room.                                                                                                               | Player.TryTake and TakeCommand.                                                                                                                                       | TakeTests multi-room transfer, first matching reference and rejected TAKE checks passed within the 88/88 xUnit run (2026-12-02); manual TAKE succeeded for Old Coin, Copper Ring, Lamp and Brass Token.                                                                                                                                       | IMPLEMENTED—VERIFIED   | The first case-insensitive name match in CurrentRoom is transferred by reference.                                                                                               |
@@ -60,10 +61,11 @@ gameplay observations were not claimed as executed in that lesson.
 | AGB-FR-018              | Rooms can contain zero or more creatures.                                                                                                                        | Room.Goblins, PlaceGoblin, and the Workshop Goblin.                                                                                                                   | Original RTM records Goblin placement, registration and visibility tests as passed.                                                                                                                                                                                                                                                           | PARTIAL                | Goblin storage and placement are implemented; broader creature variety remains outside the demonstrated slice.                                                                  |
 | AGB-FR-019              | The baseline Goblin guards one designated exit until defeated; creatures can behave differently.                                                                 | Goblin.GuardedDirection, Room.FindGuard, registered Goblin placement, and the distinct Grue hazard.                                                                   | Lesson 08 specifies registered, unplaced, remote and unguarded cases. Lesson 09 adds Weapon defeat and removal, with its tests marked expected.                                                                                                                                                                                               | PARTIAL                | The baseline Goblin guard behavior is implemented, but the available lesson evidence does not establish the full creature scope and Weapon-removal regression as verified.      |
 | AGB-FR-020              | A Healthy player attempting the guarded exit becomes Wounded without moving; an already Wounded player is defeated; a defeated Goblin no longer guards the exit. | Player.ReceiveGoblinAttack, Goblin.TryBlockPassage, Goblin.TryDefeat, Weapon use and removal from the Room creature collection.                                       | Original RTM records the build/test run as passed and the health transitions as implemented. Lesson 09 specifies local defeat, remote/unplaced rejection and post-defeat movement tests as expected.                                                                                                                                          | IMPLEMENTED—UNVERIFIED | Wounding/defeat and Weapon removal are described across Lessons 08–09. The complete combined behavior should be re-run and recorded before marking VERIFIED.                    |
-| AGB-FR-024              | Death caused by a Goblin or the Grue ends play in defeat.                                                                                                        | PlayerHealth, Player.Defeat, Player.IsDefeated, and Program post-command termination.                                                                                 | Original RTM records fatal Goblin and inherited Grue regression tests as passed.                                                                                                                                                                                                                                                              | IMPLEMENTED—VERIFIED   | Retain the recorded fatal-encounter verification.                                                                                                                               |
+| AGB-FR-024 | Death caused by a Goblin or the Grue ends play in defeat. | PlayerHealth, Player.Defeat, Player.IsDefeated, and Program post-command termination after a fatal encounter. | Fatal Goblin and Grue regression tests passed in the current 98/98 xUnit run (2026-12-02); the manual Grue scenario printed the defeat message and terminated the game loop. | IMPLEMENTED—VERIFIED | Current automated regression evidence and the manual Grue defeat scenario confirm termination after defeat. |
+| AGB-FR-025 | QUIT ends play voluntarily. | Program.Main handles QUIT before the darkness hazard; NormalizeInput(null) maps end-of-input to QUIT. | Lesson03DarknessGrueTests.QuitAndEndOfInput_AreSafeInDarkness passed in the current 98/98 xUnit run (2026-12-02). Manual run also confirmed QUIT exits normally after the safe retreat. | IMPLEMENTED—VERIFIED | Automated tests cover QUIT and EOF in darkness; the manual console run confirmed voluntary exit. |
 | AGB-NFR-001–004         | Provide a text interface, clear feedback, robust input handling, and understandable outcomes for accepted, rejected and interrupted actions.                     | Console command loop and input guards; command feedback; USE success/failure responses; Grue interruption.                                                            | Lesson 01 identifies InputTests, grammar and EOF scenarios. Lesson 09 specifies normal, rejected and interrupted USE outcomes as expected.                                                                                                                                                                                                    | PARTIAL                | The core interface and feedback mechanisms are present, but the full course-level scenarios (including Treasure and Victory) and new Lesson 09 checks remain outstanding.       |
-| AGB-NFR-005             | Maintain a buildable, testable cumulative source project and provide execution instructions.                                                                     | Cumulative source project, xUnit test project, dotnet build, dotnet test and dotnet run instructions.                                                                 | Original RTM records dotnet build and dotnet test as PASSED for its Lesson 08 evidence. Lesson 09 says its prescribed build/test commands were not executed in that lesson.                                                                                                                                                                   | PARTIAL                | A prior passing build/test record is retained, but final repository delivery and a current cumulative verification remain course-end work.                                      |
-| AGB-NFR-006             | Provide suitable feedback for the darkness / Grue interruption behavior.                                                                                         | Central Grue interruption and related command feedback.                                                                                                               | Original RTM records dark-room visibility and Grue regression tests as passed; Lessons 07–08 specify the interruption scenarios.                                                                                                                                                                                                              | IMPLEMENTED—VERIFIED   | Keep separate from the broader command-feedback requirements.                                                                                                                   |
+| AGB-NFR-005 | Maintain a buildable, testable cumulative source project and provide execution instructions. | Cumulative source project, xUnit test project, dotnet build, dotnet test and dotnet run instructions. | Original RTM records dotnet build and dotnet test as PASSED for its Lesson 08 evidence. Current cumulative project build passed and dotnet test passed with 98/98 tests (2026-12-02). | PARTIAL | The current cumulative solution builds and passes its 98 automated tests; the complete course-level scope and Lessons 04–06 remain outstanding. |
+| AGB-NFR-006 | Provide context-sensitive feedback for representative Grue encounters. | ICommand.DescribeInterruptedAttempt is implemented by each command type; Program invokes the selected command’s description only after the hazard decision. | Lesson03DarknessGrueTests command-specific GO, TAKE, DROP, LOOK and INVENTORY narration passed in the current 98/98 xUnit run (2026-12-02). Manual LOOK interruption displayed the heavy-movement message followed by the Grue defeat message. | IMPLEMENTED—VERIFIED | Narration describes the interrupted attempt and does not claim that the normal action succeeded. |
 | AGB-RULE-001            | Every physical item occupies a valid game location.                                                                                                              | Initial dungeon placement plus Room.PlaceItem and Player.TryTake/TryDrop.                                                                                             | Lesson 02 explicitly notes PlaceItem rejects a duplicate reference within one Room but does not enforce uniqueness across different Room instances. The 88/88 passing test run confirms supported TAKE/DROP transfers maintain source/destination membership; it does not establish a global guard against direct cross-room duplicate setup. | PARTIAL                | Supported TAKE/DROP transfers maintain the intended location, but direct setup code can place the same reference in different rooms.                                            |
 | AGB-RULE-002            | Taking and dropping transfer items between room and inventory.                                                                                                   | Player.TryTake and Player.TryDrop move the original Item reference; TryDrop removes the selected inventory index.                                                     | TakeTests identity, source/destination membership, rejection and persistence checks passed within the 88/88 xUnit run (2026-12-02); manual DROP/travel/retake sequence also passed.                                                                                                                                                           | IMPLEMENTED—VERIFIED   | No Item is cloned during a successful transfer.                                                                                                                                 |
 | AGB-RULE-003            | World state persists until an action changes it.                                                                                                                 | Persistent Player location, reciprocal Room connections, Lever activation, Player health, and persistent Item/Goblin state transitions.                               | Lesson 02 item persistence is verified by TakeTests and the manual Old Coin drop/travel/retake sequence (2026-12-02); broader state persistence across Lessons 07–09 remains outside this verification run.                                                                                                                                   | PARTIAL                | Item-location persistence is verified for Lesson 02; the full cross-feature world-state rule remains broader and is not fully verified.                                         |
@@ -76,7 +78,7 @@ gameplay observations were not claimed as executed in that lesson.
 |:-----------------------------------------------|:----------------------------------|:--------------------------------------------------------------------------------------------------------------|:-----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
 | 01 — Dungeon and Player                        | Yes                               | Room graph, Player location and movement, LOOK, command/input handling.                                       | Preserve partial statuses where the lesson itself describes an introductory slice.                                                                                                                                                                                                 |
 | 02 — Items, Take, Drop, and Inventory (v3.1.2) | Yes                               | AGB-FR-008–011 and AGB-RULE-001–003; Item identity, Room.Items, Player.Inventory, TAKE, DROP and persistence. | Corrective package verified on 2026-12-02: build passed; 88/88 tests passed; all five prescribed Lesson 02 manual scenarios passed, including positive transfers, DROP/travel/retake, case-insensitive multiword names, and rejected/malformed commands with unchanged room state. |
-| 03                                             | No                                | Not mapped.                                                                                                   | Add its GDD references, implementation and evidence when the lesson source is available.                                                                                                                                                                                           |
+| 03 — State, Darkness, and the Grue (v4.4.2) | Yes | AGB-FR-005, AGB-FR-006, AGB-FR-024–025 and AGB-NFR-006; Room.IsLit, dark-room concealment, Player.ReturnDirection, syntax-before-hazard ordering, command-specific Grue narration, safe retreat, QUIT and EOF. | Lesson 03 implementation and targeted regression tests verified on 2026-12-02: dotnet build passed, 98/98 xUnit tests passed, and manual dark-room concealment, safe retreat, fatal Grue interruption, and syntax-before-hazard rejection passed. |
 | 04                                             | No                                | Not mapped.                                                                                                   | Add its GDD references, implementation and evidence when the lesson source is available.                                                                                                                                                                                           |
 | 05                                             | No                                | Not mapped.                                                                                                   | Add its GDD references, implementation and evidence when the lesson source is available.                                                                                                                                                                                           |
 | 06                                             | No                                | Not mapped. Lesson 07 identifies Lesson 06 v3.2.0 as its inherited baseline and describes the Iron Door.      | Add the original Lesson 06 traceability details and evidence when the lesson source is available.                                                                                                                                                                                  |
@@ -162,20 +164,89 @@ manual scenarios have been executed.
 
 1.  Lesson 02 manual verification is complete: all five prescribed
     scenarios passed on 2026-12-02.
-2.  Run Lesson 07’s Lever activation, repeated interaction, reciprocal
+2.  Lesson 03 verification is complete: `dotnet build` passed;
+    `dotnet test` passed (98/98); manual dark-room concealment, safe
+    `GO SOUTH` retreat, fatal `LOOK`/Grue encounter, and `LOOK EXTRA`
+    syntax rejection passed on 2026-12-02.
+3.  Run Lesson 07’s Lever activation, repeated interaction, reciprocal
     traversal and Grue-precedence scenarios.
-3.  Run Lesson 08’s Goblin placement, first/repeated guarded movement,
+4.  Run Lesson 08’s Goblin placement, first/repeated guarded movement,
     retreat and fatal encounter scenarios.
-4.  Run Lesson 09’s Lamp, healthy/wounded Potion, Weapon defeat,
+5.  Run Lesson 09’s Lamp, healthy/wounded Potion, Weapon defeat,
     unavailable target, repeat-use and Grue-precedence scenarios.
-5.  Obtain Lessons 03–06 and add their explicit GDD mappings without
+6.  Obtain Lessons 04–06 and add their explicit GDD mappings without
     guessing.
-6.  Update each status only when its complete requirement scope has
+7.  Update each status only when its complete requirement scope has
     supporting evidence; keep PARTIAL where broader game/course
     requirements remain unfinished.
 
+## 8. Lesson 03 source review and verification record (2026-12-02)
+
+The official Lesson 03 — State, Darkness, and the Grue v4.4.2 source is
+now available. The cumulative Lesson 10 project already contains the
+Lesson 03 behavior, evolved by later lessons:
+
+- `Room.IsLit` is immutable per Room instance. The two-argument
+  constructor delegates to the three-argument overload with `isLit=true`;
+  Archive is created with `isLit=false`.
+- `Program.ShowRoom` checks `Program.HasLight` before printing the room
+  description, exits, items, mechanisms, creatures or container. This
+  preserves the same Room and Item instances while concealing their
+  display when no light is active. Later Lamp behavior intentionally
+  extends the original no-Lamp darkness rule.
+- `Player.ReturnDirection` is privately set and updated only after a
+  successful movement transition. Failed directions, missing exits,
+  closed doors and blocked passages do not overwrite it.
+- The later `ICommand` architecture preserves the lesson’s three phases:
+  `FindCommand`/`HasValidArguments` performs syntax validation;
+  `Program.Main` applies the command-start Grue hazard;
+  `ICommand.Execute` performs the normal operation only if the attempt
+  was not interrupted. `QUIT` is handled before the hazard, and EOF is
+  normalized to `QUIT`.
+- Command-specific Grue narration is supplied by
+  `ICommand.DescribeInterruptedAttempt` implementations rather than a
+  single Program helper. This is a later architectural refactoring of
+  the lesson’s narrative responsibility, not a loss of the behavior.
+- `Lesson03DarknessGrueTests.cs` adds direct console-level coverage for
+  dark-room concealment, fatal well-formed core commands, syntax
+  rejection before the hazard (including incomplete TAKE/DROP and QUIT
+  with an extra argument), safe return through the actual entry exit,
+  QUIT and EOF. The existing cumulative project also contains
+  `DarknessStateTests` and `GrueCommandTests` for state, Lamp and later
+  command integration.
+
+Verification evidence supplied by the user on 2026-12-02 from the
+cumulative project root (`AdventureGame1-lesson-10`, .NET 10.0.11):
+
+- `dotnet build`: PASSED. Both `AdventureGame` and
+  `AdventureGame.Tests` built successfully for `net10.0`.
+- `dotnet test`: PASSED. xUnit summary: 98 total, 98 succeeded,
+  0 failed, 0 skipped.
+- Manual dark-room concealment and safe retreat PASSED: `GO EAST`,
+  `GO NORTH` entered Archive and displayed only “It is dark. You cannot
+  see the room or its contents.”; `GO SOUTH` returned safely to Gallery.
+- Manual Grue defeat PASSED in a fresh run: after `GO EAST`, `GO NORTH`,
+  `LOOK`, the game displayed “A heavy movement in the darkness
+  interrupts your thoughts.” and “A Grue devours you. You have been
+  defeated.”, then ended the game loop.
+- Manual syntax-before-hazard check PASSED in a fresh run: after entering
+  Archive, `LOOK EXTRA` displayed “LOOK takes no arguments.” and returned
+  to the prompt without triggering the Grue.
+- Manual `QUIT` after the safe retreat exited normally. The 98/98
+  automated run includes the targeted test for QUIT and EOF in darkness,
+  as well as the broader GO, TAKE, DROP, LOOK and INVENTORY Grue scenarios.
+- Accordingly, AGB-FR-005, AGB-FR-006, AGB-FR-024, AGB-FR-025 and
+  AGB-NFR-006 are now `IMPLEMENTED—VERIFIED` based on the current
+  automated run and the manual observations above. This verification is
+  scoped to the mapped Lesson 03 requirements; it does not certify the
+  unverified Lesson 07 or Lesson 09 requirements.
+- The uploaded project archive contains no `.git` directory or remote
+  configuration. The source project was tested locally; the integration
+  into the existing GitHub repository is recorded in its own commit.
+
 Document note: This revision preserves the original Lesson 08
-verification record, adds the traceability supported by Lessons 01, 02,
-07 and 09, records completion of all five Lesson 02 manual scenarios,
-consolidates duplicate requirement references, and explicitly separates
-implemented behavior from verified behavior.
+verification record and the completed Lesson 02 verification record,
+adds the Lesson 03 source mapping and targeted regression coverage, and
+records the user’s current 98/98 automated test result and observed
+manual outcomes. PARTIAL or UNVERIFIED statuses remain where the complete
+requirement scope has not yet been verified.
