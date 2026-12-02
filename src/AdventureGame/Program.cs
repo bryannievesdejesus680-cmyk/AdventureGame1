@@ -118,6 +118,7 @@ public class Program
 				Console.WriteLine($"Enter {GO} <direction>, {LOOK}, {TAKE} <item name>, " +
 				$"{DROP} <item name>, {USE} <item name>, {OPEN} <object name>, " +
 				$"{INTERACT} <object name>, {INVENTORY}, or {QUIT}.");
+				continue;
 			}
 
 			string[] words = normalized.Split((char[]?)null, StringSplitOptions.RemoveEmptyEntries);
@@ -244,11 +245,13 @@ public class Program
 						$"  {direction} door: {door.Name} ({state})");
 			}
 		}
-		if (room.Lever is Lever lever)
+
+		foreach (Lever lever in room.Levers)
 		{
 			string state = lever.IsActivated ? "activated" : "inactive";
 			Console.WriteLine($"  Mechanism: {lever.Name} ({state})");
 		}
+
 		foreach (Goblin goblin in room.Goblins)
 		{
 			string state = goblin.IsActive ? "active" : "defeated";

@@ -18,19 +18,21 @@ public class InteractCommand : ICommand
 		return false;
 	}
 
+
 	public void Execute(Player player, string target)
 	{
-		Lever? lever = player.CurrentRoom.Lever;
+		Lever? lever = player.CurrentRoom.FindLever(target);
 
-		if (lever is null || !string.Equals(lever.Name, target, StringComparison.OrdinalIgnoreCase))
+		if (lever is null)
 		{
 			Console.WriteLine($"You cannot interact with {target} here.");
 			return;
 		}
 
-		lever.TryActivate(player, out string message);
+		lever.TryActivate(out string message);
 		Console.WriteLine(message);
 	}
+
 
 	public string DescribeInterruptedAttempt()
 	{

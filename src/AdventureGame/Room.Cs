@@ -1,5 +1,7 @@
+using System;
 using System.Collections.Generic;
 using static Program;
+
 namespace AdventureGame;
 
 public class Room
@@ -13,6 +15,8 @@ public class Room
 	public string Description { get; set; }
 	private readonly List<Item> _items = new List<Item>();
 	private readonly Dictionary<string, Door> _doors = new Dictionary<string, Door>();
+	private readonly List<Lever> _levers = new List<Lever>();
+	public IReadOnlyList<Lever> Levers => _levers.AsReadOnly();
 	private readonly List<Goblin> _goblins = new List<Goblin>();
 	public IReadOnlyList<Goblin> Goblins => _goblins.AsReadOnly();
 	public bool IsLit { get; }
@@ -182,24 +186,40 @@ public class Room
 		_doors.Add(direction, door);
 		neighbor._doors.Add(opposite, door);
 	}
-	public Lever? Lever { get; private set; }
+
+	
 
 	public void PlaceLever(Lever lever)
 	{
 		ArgumentNullException.ThrowIfNull(lever);
 
-		if (!ReferenceEquals(lever.Location, this))
+		if (string.IsNullOrWhiteSpace(lever.Name))
 		{
-			throw new InvalidOperationException("Place the Lever in its designated room.");
+			throw new ArgumentException("A Lever must have a name.", nameof(lever));
 		}
 
-		if (Lever is not null)
+		if (FindLever(lever.Name) is not null)
 		{
-			throw new InvalidOperationException("This room already contains a Lever.");
+			throw new InvalidOperationException("This room already contains a Lever with that name.");
 		}
 
-		Lever = lever;
+		_levers.Add(lever);
 	}
+
+	public Lever? FindLever(string name)
+	{
+		foreach (Lever lever in _levers)
+		{
+			if (string.Equals(lever.Name, name, StringComparison.OrdinalIgnoreCase))
+			{
+				return lever;
+			}
+		}
+
+		return null;
+	}
+
+
 	public void PlaceGoblin(Goblin goblin)
 	{
 		ArgumentNullException.ThrowIfNull(goblin);
