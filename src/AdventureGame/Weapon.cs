@@ -1,14 +1,19 @@
+
 using System;
 
 namespace AdventureGame;
 
 public class Weapon : Item
 {
-	public Weapon(string name, string description) : base(name, description)
+	public Weapon(string name, string description)
+			: base(name, description)
 	{
 	}
 
-	public override bool TryUse(Player player, out string message)
+	public override bool TryUse(
+			Player player,
+			string? target,
+			out string message)
 	{
 		ArgumentNullException.ThrowIfNull(player);
 
@@ -24,15 +29,36 @@ public class Weapon : Item
 			return false;
 		}
 
-		foreach (Goblin goblin in player.CurrentRoom.Goblins)
+		Goblin? goblin = null;
+
+		if (target is not null)
 		{
-			if (goblin.IsActive)
+			goblin = player.CurrentRoom.FindGoblin(target);
+
+			if (goblin is null || !goblin.IsActive)
 			{
-				return goblin.TryDefeat(player, this, out message);
+				message = $"There is no active Goblin named {target} here.";
+				return false;
+			}
+		}
+		else
+		{
+			foreach (Goblin current in player.CurrentRoom.Goblins)
+			{
+				if (current.IsActive)
+				{
+					goblin = current;
+					break;
+				}
 			}
 		}
 
-		message = "There is no active Goblin here. Nothing happens.";
-		return false;
+		if (goblin is null)
+		{
+			message = "There is no active Goblin here. Nothing happens.";
+			return false;
+		}
+
+		return goblin.TryDefeat(player, this, out message);
 	}
 }

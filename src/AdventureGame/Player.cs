@@ -164,7 +164,7 @@ public class Player
 			return false;
 		}
 
-		if (Health == PlayerHealth.Healthy)
+		if (Health != PlayerHealth.Wounded)
 		{
 			message = "You are already Healthy. The Potion is not needed.";
 			return false;

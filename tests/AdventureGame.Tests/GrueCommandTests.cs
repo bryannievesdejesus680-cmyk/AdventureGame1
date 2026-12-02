@@ -110,7 +110,8 @@ public class GrueCommandTests
 				"GO EAST", "GO NORTH", "USE", "GO SOUTH", "QUIT");
 
 		Assert.Contains(
-				"Use USE followed by an item name.", malformed);
+		"Use USE <object> [ON <target>].",
+		malformed);
 		Assert.Contains(
 				"You move SOUTH to Gallery.", malformed);
 		Assert.DoesNotContain(

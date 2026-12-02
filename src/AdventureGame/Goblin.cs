@@ -11,6 +11,13 @@ public class Goblin
 
 	public Goblin(string name, string guardedDirection)
 	{
+		if (string.IsNullOrWhiteSpace(name))
+		{
+			throw new ArgumentException(
+					"A Goblin must have a name.",
+					nameof(name));
+		}
+
 		if (guardedDirection != Room.NORTH &&
 				guardedDirection != Room.SOUTH &&
 				guardedDirection != Room.EAST &&
@@ -25,22 +32,30 @@ public class Goblin
 		GuardedDirection = guardedDirection;
 	}
 
-	public bool TryBlockPassage(Player player, string direction,
+	public bool TryBlockPassage(
+			Player player,
+			string direction,
 			out string message)
 	{
-		return TryBlockPassage(player, direction, out message, out _);
+		return TryBlockPassage(
+				player, direction, out message, out _);
 	}
 
-	public bool TryBlockPassage(Player player, string direction,
-			out string message, out bool fatalEncounter)
+	public bool TryBlockPassage(
+			Player player,
+			string direction,
+			out string message,
+			out bool fatalEncounter)
 	{
 		fatalEncounter = false;
 
 		ArgumentNullException.ThrowIfNull(player);
 
 		if (!IsActive ||
+				player.IsDefeated ||
 				direction != GuardedDirection ||
-				!ReferenceEquals(player.CurrentRoom.FindGuard(direction), this))
+				!ReferenceEquals(
+						player.CurrentRoom.FindGuard(direction), this))
 		{
 			message = string.Empty;
 			return false;
@@ -57,17 +72,27 @@ public class Goblin
 		return true;
 	}
 
-	public bool TryDefeat(Player player, Weapon weapon,
+	public bool TryDefeat(
+			Player player,
+			Weapon weapon,
 			out string message)
 	{
 		ArgumentNullException.ThrowIfNull(player);
 		ArgumentNullException.ThrowIfNull(weapon);
 
+		Room currentRoom = player.CurrentRoom;
+
 		if (!IsActive ||
 				player.IsDefeated ||
 				!ReferenceEquals(
-						player.CurrentRoom.FindGuard(GuardedDirection), this) ||
+						currentRoom.FindGuard(GuardedDirection), this) ||
 				!player.Carries(weapon))
+		{
+			message = "There is no active Goblin here to defeat.";
+			return false;
+		}
+
+		if (!currentRoom.RemoveGoblin(this))
 		{
 			message = "There is no active Goblin here to defeat.";
 			return false;
@@ -75,8 +100,10 @@ public class Goblin
 
 		IsActive = false;
 
-		message = $"You strike the {Name} with the {weapon.Name}. The {Name} is defeated.";
+		message =
+				$"You strike the {Name} with the {weapon.Name}. The {Name} is defeated.";
 
 		return true;
 	}
 }
+

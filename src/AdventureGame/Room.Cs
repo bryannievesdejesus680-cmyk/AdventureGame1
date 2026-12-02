@@ -1,7 +1,5 @@
 using System;
 using System.Collections.Generic;
-using static Program;
-
 namespace AdventureGame;
 
 public class Room
@@ -277,6 +275,12 @@ public class Room
 
 		return null;
 	}
+
+	public bool RemoveGoblin(Goblin goblin)
+	{
+		return _goblins.Remove(goblin);
+	}
+
 
 	public Goblin? FindActiveGuard(string direction)
 	{

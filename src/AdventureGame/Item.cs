@@ -10,8 +10,14 @@ public class Item
 		Name = name;
 		Description = description;
 	}
-	public virtual bool TryUse(Player player, out string message)
+
+	public virtual bool TryUse(
+		Player player,
+		string? target,
+		out string message)
 	{
+		ArgumentNullException.ThrowIfNull(player);
+
 		message = $"You cannot use the {Name}.";
 		return false;
 	}

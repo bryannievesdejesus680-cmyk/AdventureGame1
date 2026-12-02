@@ -1,3 +1,4 @@
+
 using System;
 
 namespace AdventureGame;
@@ -28,9 +29,20 @@ public class Lamp : Item
 		return $"The {Name} is now off.";
 	}
 
-	public override bool TryUse(Player player, out string message)
+	public override bool TryUse(
+			Player player,
+			string? target,
+			out string message)
 	{
-		if (!ReferenceEquals(player.FindItem(Name), this))
+		ArgumentNullException.ThrowIfNull(player);
+
+		if (target is not null)
+		{
+			message = "The Lamp does not accept a target.";
+			return false;
+		}
+
+		if (!player.Carries(this))
 		{
 			message = $"You must carry the {Name} to use it.";
 			return false;
