@@ -1,4 +1,4 @@
-using static Program;
+using static AdventureGame.Room;
 
 namespace AdventureGame.Tests;
 
