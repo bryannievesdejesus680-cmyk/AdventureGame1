@@ -1,7 +1,7 @@
 Adventure Game — Requirements Traceability Matrix (RTM)
 Document: RTM
 
-Revision: 4.2 — Lesson 04 command refactoring implemented; build and automated tests passed; manual verification pending
+Revision: 4.3 — Lesson 04 command refactoring implemented; build, automated tests, and one manual Grue-interruption scenario passed; remaining manual acceptance pending
 
 Updated: 2026-12-02
 
@@ -60,7 +60,7 @@ Lesson	Source available for this update?	Contribution represented in this RTM	Fo
 01 — Dungeon and Player	Yes	Room graph, Player location and movement, LOOK, command/input handling.	Preserve partial statuses where the lesson itself describes an introductory slice.
 02 — Items, Take, Drop, and Inventory (v3.1.2)	Yes	AGB-FR-008–011 and AGB-RULE-001–003; Item identity, Room.Items, Player.Inventory, TAKE, DROP and persistence.	Corrective package verified on 2026-12-02: build passed; 88/88 tests passed; all five prescribed Lesson 02 manual scenarios passed, including positive transfers, DROP/travel/retake, case-insensitive multiword names, and rejected/malformed commands with unchanged room state.
 03 — State, Darkness, and the Grue (v4.4.2)	Yes	AGB-FR-005, AGB-FR-006, AGB-FR-024–025 and AGB-NFR-006; Room.IsLit, dark-room concealment, Player.ReturnDirection, syntax-before-hazard ordering, command-specific Grue narration, safe retreat, QUIT and EOF.	Lesson 03 implementation and targeted regression tests verified on 2026-12-02: dotnet build passed, 98/98 xUnit tests passed, and manual dark-room concealment, safe retreat, fatal Grue interruption, and syntax-before-hazard rejection passed.
-04 — Command Refactoring (v3.2.0)	Yes	AGB-FR-001–006, AGB-FR-008–011, AGB-FR-024–025, AGB-NFR-001–003, AGB-NFR-005–006 and AGB-RULE-001–003; ICommand contract, five gameplay command objects, interface lookup/dispatch, command-specific interruption narration, centralized Grue rule and Program-owned QUIT.	Implementation and focused regression tests added on 2026-12-02. The cumulative project passed dotnet build and dotnet test (100/100) on 2026-12-02. The prescribed Lesson 04 manual acceptance scenarios have not yet been documented as executed.
+04 — Command Refactoring (v3.2.0)	Yes	AGB-FR-001–006, AGB-FR-008–011, AGB-FR-024–025, AGB-NFR-001–003, AGB-NFR-005–006 and AGB-RULE-001–003; ICommand contract, five gameplay command objects, interface lookup/dispatch, command-specific interruption narration, centralized Grue rule and Program-owned QUIT.	Implementation and focused regression tests added on 2026-12-02. The cumulative project passed dotnet build and dotnet test (100/100) on 2026-12-02. One manual Grue-interruption scenario was subsequently observed and recorded in Section 9; the remaining prescribed Lesson 04 manual acceptance scenarios are still pending.
 05	No	Not mapped.	Add its GDD references, implementation and evidence when the lesson source is available.
 06	No	Not mapped. Lesson 07 identifies Lesson 06 v3.2.0 as its inherited baseline and describes the Iron Door.	Add the original Lesson 06 traceability details and evidence when the lesson source is available.
 07 — Levers and World-State	Yes	Lever, INTERACT, dynamic reciprocal passage, visibility and Grue integration.	Execute the lesson’s expected tests and manual scenarios; record observed outcomes.
@@ -99,7 +99,7 @@ These are retained as evidence already recorded in the source RTM. They are not 
 3. Run Lesson 07’s Lever activation, repeated interaction, reciprocal traversal and Grue-precedence scenarios.
 4. Run Lesson 08’s Goblin placement, first/repeated guarded movement, retreat and fatal encounter scenarios.
 5. Run Lesson 09’s Lamp, healthy/wounded Potion, Weapon defeat, unavailable target, repeat-use and Grue-precedence scenarios.
-6. Complete and document Lesson 04's prescribed manual acceptance scenarios on the cumulative project. Build and automated tests have already passed (100/100); do not claim manual verification until those scenarios are observed.
+6. Complete and document the remaining prescribed Lesson 04 manual acceptance scenarios on the cumulative project. Build, automated tests (100/100), and the specific manual Grue-interruption scenario in Section 9 are recorded as passed; do not mark the full manual acceptance review complete until the remaining scenarios are observed.
 7. Obtain Lessons 05–06 and add their explicit GDD mappings without guessing.
 8. Update each status only when its complete requirement scope has supporting evidence; keep PARTIAL where broader game/course requirements remain unfinished.
 8. Lesson 03 source review and verification record (2026-12-02)
@@ -122,7 +122,7 @@ Verification evidence supplied by the user on 2026-12-02 from the cumulative pro
 9. Lesson 04 source review and implementation record (2026-12-02)
 The uploaded Lesson 04 — Command Refactoring v3.2.0 was compared with the cumulative GitHub baseline. The baseline already contained the five gameplay command classes, the ICommand contract, interface-based lookup and dispatch, and command-specific interrupted-attempt narration. The integration aligns the existing architecture with the lesson rather than duplicating or replacing later command functionality.
 
-Changes committed on the new lesson-04 branch:
+Changes represented in the cumulative lesson-10 branch:
 - ICommand retains the shared gameplay-command contract and owns the GO, LOOK, TAKE, DROP and INVENTORY constants. QUIT remains a session-level constant owned by Program.
 - Program uses its existing static imports of ICommand and Room for gameplay verbs and cardinal directions. Duplicate Program-level constants for those five verbs and four directions have been removed.
 - The existing IReadOnlyList<ICommand>, FindCommand, per-command syntax validation, central Grue decision, safe-retreat rule, Lamp-reactivation exception, defeat handling, victory handling and normal selected.Execute dispatch remain intact.
@@ -133,11 +133,12 @@ Changes committed on the new lesson-04 branch:
 Verification evidence supplied by the user on 2026-12-02:
 - dotnet build: PASSED. The cumulative AdventureGame and AdventureGame.Tests projects built successfully for net10.0; the console output reported Build succeeded.
 - dotnet test: PASSED. xUnit summary: 100 total, 100 succeeded, 0 failed, 0 skipped.
-- The supplied git status output showed the working branch as lesson-10, up to date with origin/lesson-10, with tests/AdventureGame.Tests/LampTests.cs modified before git add . was run. The build/test result documents the local cumulative working project; it does not, by itself, prove that the latest changes were committed or pushed.
-- The evidence confirms that the cumulative automated test suite passes. It does not establish that every prescribed Lesson 04 manual acceptance scenario was executed.
+- Subsequent Git evidence showed branch lesson-10 up to date with origin/lesson-10. The LampTests.cs fix was staged, committed as “Fix lamp tests after Lesson 04 integration”, and pushed to origin/lesson-10 (commit 6a7f6e5). This confirms that the test-file fix was published; it does not establish that any later temporary Program.cs debugging edits were committed or pushed.
+- Manual Grue-interruption scenario PASSED in the debugger: the player entered Gallery with GO EAST, entered the dark Archive with GO NORTH, and attempted TAKE BRASS TOKEN. The console displayed “You reach into the blackness. Something reaches back.” followed by “A Grue devours you. You have been defeated.” The debugger confirmed player.CurrentRoom.Name == "Archive", player.Inventory.Count == 0, player.IsDefeated == true, and archive.Items.Count == 2; the expanded first item retained the name “Brass Token”. The program then left the game loop and returned to the terminal. This verifies the observed fatal TAKE interruption and confirms that the target item was not transferred to inventory.
+- This is one observed manual acceptance scenario. It does not establish that every prescribed Lesson 04 manual acceptance scenario was executed.
 Remaining verification limitation:
-- The prescribed Lesson 04 manual console scenarios have not yet been supplied as observed results.
-- Therefore, record build and automated-test verification as PASSED, but keep the Lesson 04 manual verification follow-up open. Do not claim that the manual acceptance review is complete.
+- The Grue-interruption scenario above is now recorded as a manual PASS, but the complete prescribed Lesson 04 manual acceptance set has not yet been supplied as observed results.
+- Therefore, record build, automated-test verification, and this specific manual scenario as PASSED, while keeping the full Lesson 04 manual acceptance review open.
 The Lesson 04 acceptance scope is behavior-preserving command refactoring: five gameplay commands implement ICommand; command lookup and normal execution use interface references; command-specific Grue narration is polymorphic; Program retains centralized hazard coordination and voluntary QUIT; and Player/Room continue to own domain state and invariants.
 
-Document note: Revision 4.2 preserves the earlier lesson records, updates the cumulative build/test evidence to 100/100 passing tests, and replaces the obsolete claim that the .NET SDK was unavailable. Lesson 04's automated verification is recorded as passed; its prescribed manual acceptance scenarios remain pending.
+Document note: Revision 4.3 preserves the earlier lesson records, retains the cumulative build/test evidence of 100/100 passing tests, and adds the observed manual Grue-interruption scenario with debugger-confirmed state. Lesson 04's full prescribed manual acceptance review remains open until its remaining scenarios are observed.
