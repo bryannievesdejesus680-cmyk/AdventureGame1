@@ -503,3 +503,137 @@ Cobertura de pruebas automatizadas presente en la rama acumulativa:
 - GoblinTests.UnplacedGoblin_CannotAttackUntilRegistered verifica los casos de Goblin no colocado, remoto y sin guardia.
 - GoblinTests.UnlitRoom_ConcealsRegisteredGoblinFromPlayerDisplay verifica que un Goblin permanezca oculto en una habitación sin iluminación.
 
+
+- GrueCommandTests.Goblin_TwoGuardedAttemptsWoundThenEndTheSession, Goblin_WoundThenSouthRetreatDoesNotDefeat y Goblin_LookAndInventoryDoNotTriggerAnAttack verifican la terminación del bucle de comandos, la retirada y los comandos que no provocan ataques.
+- WorldStatePersistenceTests.DefeatedGoblin_RemainsDefeatedAfterLeavingAndReturning verifica que un Goblin derrotado permanezca derrotado y deje de proteger la salida después de que Player salga de Workshop y vuelva a entrar.
+
+Evidencia de verificación:
+- La ejecución de dotnet build y dotnet test suministrada por el usuario y registrada en la sección 18 se aprobó el 2026-12-03. El resumen xUnit fue de 104 pruebas en total, 104 aprobadas, 0 fallidas y 0 omitidas.
+- Los archivos de pruebas de la Lección 08 enumerados anteriormente están presentes en la rama lesson-10 actual y formaron parte de la suite acumulativa representada por esa ejecución de 104/104.
+- El comportamiento manual del primer impacto que deja al jugador Wounded y la derrota con Weapon/recorrido posterior a la derrota permanecen registrados en la sección 11.3. No se afirma una ejecución manual separada de la fatalidad del segundo impacto; ese caso límite está verificado por las pruebas automatizadas de dominio e integración de comandos.
+- No se necesitaron cambios en el código fuente de la aplicación durante esta revisión. Esta actualización del RTM concilia las notas pendientes anteriores con la implementación existente y la evidencia automatizada aprobada.
+
+Impacto sobre el estado de los requisitos:
+- AGB-FR-018, AGB-FR-019 y AGB-FR-020 se actualizan a IMPLEMENTADO—VERIFICADO para el alcance del Goblin de la Lección 08.
+- AGB-FR-024 permanece IMPLEMENTADO—VERIFICADO; la evidencia actual ahora incluye explícitamente la prueba de terminación del bucle de comandos por Goblin fatal, además de la cobertura heredada de interrupción fatal del Grue.
+- El alcance de código fuente y verificación automatizada de la Lección 08 está completo en lesson-10. Esto no afirma que se admitan tipos de criaturas adicionales al Goblin y al Grue implementado por separado.
+
+21. Revisión del código fuente de cofres del tesoro y victoria de la Lección 10 y reconciliación de verificación (2026-12-03)
+
+Alcance:
+- Se revisó Lesson 10 — Treasure Chests and Victory v1.8.0 en comparación con la rama acumulativa lesson-10 y los requisitos actuales de Game Bible AGB-FR-014–017, AGB-FR-021–023, AGB-FR-005–006, AGB-FR-009–011 y AGB-RULE-001–005.
+- La implementación original de Chest/Victory está presente en el commit 940126c5d5ff32a3a971100f6c8b1424aa4a2fda (2026-11-30), titulado “Lesson 10: Implemented and Verified.” La integración final de la rama actual es el commit 23afe6a506124122d48e3850d64f46ebeb80a945, titulado “Complete lesson 10 integration and tests”; añade la refactorización IInteractable de la Lección 10 v1.8.0 y su cobertura de regresión.
+
+Implementación del código fuente revisada:
+- src/AdventureGame/IOpenable.cs: define la capacidad compartida de apertura mediante Name y TryOpen(Player, out message).
+- src/AdventureGame/Door.cs: implementa IOpenable y conserva el comportamiento existente de Door/Key/pasaje abierto.
+- src/AdventureGame/TreasureChest.cs: implementa IOpenable; es dueño de la referencia exacta de Key requerida, IsLocked, IsOpen y ContainedTreasure; rechaza los casos de jugador derrotado, ubicación remota, Chest no registrado, ya abierto, Key incorrecta y Chest vacío antes de cambiar el estado; libera la referencia existente de Treasure a Location.PlaceItem exactamente una vez.
+- src/AdventureGame/Room.cs: PlaceChest valida la Room designada para Chest e impide un segundo Chest; FindOpenable resuelve tanto Door como el Chest local. La API actual de la Lección 10 v1.8.0 también almacena mecanismos en List<IInteractable>, expone la colección Interactables de solo lectura y proporciona PlaceInteractable/FindInteractable en lugar de la colección anterior dedicada a Lever.
+- src/AdventureGame/OpenCommand.cs: resuelve IOpenable en lugar de asumir que todo objeto que se puede abrir es una Door, conservando el contrato existente del comando OPEN.
+- src/AdventureGame/Program.cs: construye Chest Key y el Treasure designado, coloca Chest en Inner Hall, muestra el estado de Chest mediante ShowRoom y deriva Victory de player.Carries(treasure) después de ejecutar el comando. Abrir Chest por sí solo no termina el juego. Registra Lever mediante storage.PlaceInteractable(lever) y muestra todos los mecanismos registrados mediante room.Interactables, sin un ciclo de visualización específico para el tipo Lever.
+
+Implementación adicional de capacidad de interacción de la Lección 10 v1.8.0 revisada:
+- src/AdventureGame/IInteractable.cs: define el contrato de capacidad Name, Status y TryInteract(out message).
+- src/AdventureGame/Lever.cs: implementa IInteractable; Status se deriva de IsActivated y TryInteract delega en la operación TryActivate existente para mantener la regla del pasaje en un solo lugar.
+- src/AdventureGame/InteractCommand.cs: busca un IInteractable en la Room actual de Player e invoca TryInteract, en lugar de buscar un Lever concreto.
+- src/AdventureGame/Room.cs: expone una IReadOnlyList<IInteractable> de solo lectura mediante Interactables; PlaceInteractable valida y registra mecanismos; FindInteractable realiza una búsqueda local sin distinguir mayúsculas.
+- tests/AdventureGame.Tests/InteractableTest.cs: InteractableTests.Room_RegistersDifferentInteractiveTypesAndDispatchesByCapability coloca un Lever y un TestMechanism distinto, exclusivo de las pruebas, en la misma Room; luego verifica que el mismo InteractCommand despache ambas implementaciones mediante IInteractable. Esto constituye evidencia directa de abstracción mediante interfaces y despacho polimórfico.
+
+Cobertura de pruebas automatizadas presente en la rama actual:
+- tests/AdventureGame.Tests/TreasureChestTests.cs: Chest_BeginsLockedWithContainedTreasureAndRejectsLookalikeKey; Chest_OpeningReleasesSameItemOnceAndTakeMovesItToPlayer; Chest_UnplacedAndRemoteCallsCannotReleaseTreasure; Room_RejectsWrongOrDuplicateChestPlacement; Room_FindOpenableRetainsIronDoorAndFindsTheChest; VictoryCondition_RequiresTheDesignatedTreasureReference; y Chest_IsHiddenInUnlitRoomAndDoesNotEnterItemCollection.
+- tests/AdventureGame.Tests/GrueCommandTests.cs: Treasure_LockedThenReleasedAndTakenEndsGameInVictory; Treasure_OpeningWithoutTakeDoesNotWin; y Open_UnsafeWellFormedAttemptInDarknessIsInterrupted cubren la integración completa de comandos, el límite que impide una victoria prematura y la prioridad heredada del Grue.
+- tests/AdventureGame.Tests/WorldStatePersistenceTests.cs: OpenedTreasureChest_RemainsOpenAndTreasureRemainsAvailableAfterReturning verifica que el estado abierto de Chest y el Treasure liberado persistan después de salir de Inner Hall y volver a entrar.
+
+Evidencia de verificación:
+- El resultado 104/104 de la sección 18 es histórico y precede al commit final de integración IInteractable 23afe6a. Desde entonces, el usuario confirmó que dotnet build y dotnet test finalizaron correctamente después de sincronizar la rama actual; la confirmación más reciente está registrada en la sección 23 y no se proporcionó el total exacto de xUnit.
+- No se ejecutó ningún comando de compilación/pruebas como parte de esta actualización documental del RTM; el resultado posterior a la sincronización de la sección 23 se atribuye explícitamente al informe del usuario.
+- El juego manual completo recogió Chest Key, abrió Treasure Chest, tomó Treasure e imprimió “You recovered the Treasure. Victory!” (secciones 11.4–11.5).
+
+Límite de la evidencia manual:
+- El registro manual actual establece la ruta completa de victoria exitosa. No afirma por separado un intento manual de OPEN TREASURE CHEST sin Key, apertura repetida de Chest, apertura sin recoger el contenido seguida de QUIT ni inspección mediante el depurador de la referencia de Treasure en las tres ubicaciones.
+- Esos casos negativos, de repetición, de ausencia de victoria prematura e identidad están cubiertos por las pruebas automatizadas enumeradas anteriormente. Se conserva la distinción entre observaciones manuales y aserciones automatizadas.
+
+Impacto sobre el estado de los requisitos:
+- AGB-FR-021, AGB-FR-022 y AGB-FR-023 se añaden a la matriz consolidada y se marcan IMPLEMENTADO—VERIFICADO según la revisión del código fuente, las pruebas automatizadas específicas de la ejecución acumulativa registrada y la ruta manual completa de Victory.
+- AGB-FR-014–016 se amplían para incluir Chest y el contrato compartido IOpenable; la ruta de Door está cubierta por una regresión de compatibilidad. AGB-FR-017 se actualiza a la API actual IInteractable y a la colección/despacho generalizado de mecanismos.
+- AGB-FR-005–006 y AGB-FR-009–011 reciben evidencia sobre visibilidad de Chest, prioridad del Grue y transferencia de Treasure.
+- AGB-RULE-001 permanece PARCIAL porque continúa la brecha general de configuración de referencias duplicadas entre distintas Room. AGB-RULE-004 permanece PARCIAL porque no se han cubierto exhaustivamente todas las combinaciones posibles de objeto/acción no compatibles.
+- No se necesitaron cambios en el código fuente del juego para esta actualización del RTM; esta sección registra la implementación que ya está presente en lesson-10.
+
+22. Estado de preparación de la entrega del Capstone (separado del RTM de Game Bible)
+
+Fuente: COMP2400 - Project 01 - Adventure Game Capstone Instructions v1.2.3, revisión 2026.11.30.1. Esta sección registra los artefactos de entrega evaluados; no cambia el estado de los requisitos de Game Bible anteriores.
+
+Condiciones de evaluación importantes:
+- Las instrucciones especifican una deducción de 10 puntos por cada día o fracción de retraso, hasta un máximo de 50 puntos; una deducción de 15 puntos por leer un guion o no mostrar el rostro del estudiante en el Code-Walkthrough; y cero automático por enlaces de GitHub o YouTube rotos/privados, un repositorio que no se pueda clonar/compilar, audio/video deficiente o inexistente, o copiar el repositorio de otro estudiante.
+
+Repositorio GitHub — 30 puntos:
+- Repositorio: https://github.com/bryannievesdejesus680-cmyk/AdventureGame1 (público; rama predeterminada lesson-10).
+- El repositorio contiene la solución, .gitignore, código fuente del juego, proyecto de pruebas, historial incremental de commits de las lecciones, RTM.MD e instrucciones de ejecución en README.MD.
+- La raíz del repositorio ahora contiene README.MD con la extensión en mayúsculas exacta que especifican las instrucciones del Capstone. La ruta se renombró y verificó en la rama lesson-10; el contenido de la guía y la referencia a su nombre en el árbol de directorios utilizan el mismo nombre en mayúsculas.
+- Verificación registrada: la sección 23 registra la confirmación del usuario de que dotnet build y dotnet test finalizaron correctamente después de sincronizar. No se proporcionó el total exacto de pruebas xUnit; el resultado 104/104 de la sección 18 es histórico. El Demo Video debe mostrar git clone, dotnet restore, dotnet build, dotnet test y dotnet run.
+
+Demo Video — 30 puntos:
+- Duración requerida: 5–7 minutos.
+- Reproducibilidad (5 puntos): en menos de un minuto, demostrar la ejecución exitosa de git clone, dotnet restore, dotnet build, dotnet test y dotnet run.
+- Escenario de demostración base (25 puntos): utilizar aproximadamente 4–6 minutos para mostrar todas las funcionalidades requeridas del juego en el orden indicado por GDD.
+- Estado: PENDIENTE DE GRABACIÓN Y PUBLICACIÓN. Los comportamientos requeridos del juego tienen evidencia de implementación, pruebas y observaciones manuales en las secciones 11, 20, 21 y 23, pero no se ha registrado ningún enlace final de YouTube para Demo Video.
+- Aclaración de secuencia: el usuario confirma que la discrepancia en el orden numerado de demostración del profesor fue un pequeño error de secuencia, no un defecto del mapa del mundo. Se debe seguir la dependencia real del juego: abrir Iron Door, llegar a Storage, utilizar INTERACT LEVER, entrar en Workshop y luego encontrarse con el Goblin. No se requiere cambiar la topología del mundo por este asunto.
+
+Video Code-Walkthrough — 40 puntos:
+- Duración requerida: 10–15 minutos.
+- Conceptos de POO (20 puntos): explicar los conceptos demostrados en el código fuente real, incluidos encapsulación, herencia, interfaces/abstracción y polimorfismo. El walkthrough utilizará IInteractable e IOpenable como ejemplos concretos de abstracción mediante contratos de capacidades.
+- Dos ciclos de vida de comandos (20 puntos): recorrer dos comandos distintos de QUIT desde Program.Main, pasando por los objetos invocados y regresando a Program.Main. Las rutas adecuadas incluyen GO EAST mediante GoCommand y Player.TryMove, y USE LAMP mediante UseCommand, Player.FindItem, Lamp.TryUse y Lamp.Toggle. INTERACT LEVER es un ejemplo adicional útil para explicar el despacho mediante IInteractable.
+- Nota sobre la precisión respecto al código fuente y la POO: el repositorio actual no contiene una clase abstracta. Item es concreta y TryUse es virtual; ninguno de estos hechos convierte a Item en una clase base abstracta. El enfoque elegido por el estudiante es explicar la abstracción mediante las interfaces implementadas IInteractable e IOpenable, distinguiendo correctamente la abstracción mediante interfaces del concepto separado de clase abstracta en C#. No se debe afirmar que existe una clase abstracta ni añadir una únicamente para crear un ejemplo que no forma parte del diseño actual.
+- Presentación requerida: utilizar OBS con el rostro del estudiante visible en una ventana de cámara superpuesta (picture-in-picture), mientras el IDE/navegador permanece legible. La distribución sugerida es aproximadamente 5 minutos para conceptos de POO y 5 minutos para los dos ciclos de vida de comandos. No leer un guion; se permite consultar una lista de comprobación o esquema, pero la explicación debe hacerse con palabras propias y basarse en el código visible.
+- Estado: PENDIENTE DE GRABACIÓN Y PUBLICACIÓN. No se ha registrado ningún enlace final de YouTube para el Code-Walkthrough.
+
+Requisitos compartidos de video y publicación:
+- Ambos videos de YouTube deben ser Públicos o No listados, nunca Privados; probar cada enlace en una ventana de incógnito/InPrivate o en otro navegador.
+- Ambas grabaciones deben tener audio y video claros.
+- Closed Captions (CC) son obligatorios en ambos videos. Configurar el idioma hablado correcto, permitir subtítulos automáticos si están disponibles, revisar y corregir errores y verificar que exista una pista de subtítulos seleccionable y legible. Si los subtítulos automáticos fallan, cargar subtítulos corregidos manualmente.
+- El Demo Video puede editarse o acelerarse para eliminar tiempos de espera. El Code-Walkthrough debe conservar la pantalla compartida continua y legible del IDE/navegador y la cámara superpuesta picture-in-picture.
+- Estado: PENDIENTE DE LAS GRABACIONES FINALES, REVISIÓN DE CC Y COMPROBACIÓN DE ENLACES.
+
+Bono opcional:
+- La funcionalidad Dungeon Map (MAP) es opcional y vale hasta 10 puntos adicionales únicamente si se implementa, demuestra y explica. No es necesaria para la entrega base del Capstone.
+
+23. Integración de la Lección 10 v1.8.0 y confirmación de compilación/pruebas posterior a la sincronización (2026-12-03)
+
+Estado de la rama:
+- El HEAD revisado de la rama lesson-10 es 23afe6a506124122d48e3850d64f46ebeb80a945, titulado “Complete lesson 10 integration and tests”.
+- Este commit integra la refactorización IInteractable de la Lección 10 v1.8.0 en IInteractable.cs, InteractCommand.cs, Lever.cs, Program.cs, Room.cs y las pruebas asociadas de comandos, uso de objetos, Lever, Grue y estado del mundo.
+
+Confirmación de la implementación actual:
+- IInteractable define Name, Status y TryInteract.
+- Lever implementa IInteractable; su estado se deriva del estado actual del pasaje y su operación de interfaz delega en TryActivate.
+- Room almacena los mecanismos como IInteractable, expone la colección Interactables de solo lectura y proporciona PlaceInteractable y FindInteractable.
+- InteractCommand resuelve un IInteractable local y despacha mediante la interfaz. Program registra Lever mediante PlaceInteractable y muestra los mecanismos a través de la colección de interfaz.
+- La nueva prueba InteractableTests.Room_RegistersDifferentInteractiveTypesAndDispatchesByCapability verifica que un Lever y otro mecanismo de prueba distinto puedan coexistir en una Room y responder mediante el mismo contrato de comando.
+- La API dedicada anterior Room.Levers, PlaceLever y FindLever ya no es la API del código fuente actual. La sección 17 conserva esos nombres únicamente como evidencia histórica de la Lección 07.
+
+Verificación posterior a la sincronización informada por el usuario:
+- dotnet build: APROBADO después de sincronizar la rama lesson-10 actual.
+- dotnet test: APROBADO después de sincronizar la rama lesson-10 actual.
+- El total xUnit actual, el número aprobado, fallido y omitido no se incluyeron en la confirmación del usuario. No se infiere un resultado numérico. El resultado 104/104 de la sección 18 permanece como un registro histórico separado.
+- No se afirma una nueva sesión manual de juego como parte de esta verificación posterior a la sincronización.
+- Esta revisión del RTM cambia únicamente la documentación; no modifica el código fuente del juego ni el código de pruebas y no ejecuta por sí misma comandos de compilación/pruebas.
+
+Impacto sobre el estado de los requisitos:
+- AGB-FR-002 ahora describe la visualización generalizada de mecanismos mediante Room.Interactables.
+- AGB-FR-017 se concilia con el contrato actual IInteractable, la colección generalizada de Room, el despacho de comandos y las pruebas automatizadas.
+- AGB-NFR-005 permanece IMPLEMENTADO—VERIFICADO, con el éxito más reciente de compilación/pruebas posterior a la sincronización registrado aquí y la guía de ejecución conservada en README.MD.
+- La integración del código fuente de la Lección 10 v1.8.0 está presente en la rama sincronizada. Los entregables restantes del Capstone son los dos videos, sus Closed Captions revisados y la verificación de visibilidad de enlaces públicos/no listados. La aclaración de secuencia de demostración, el enfoque para explicar abstracción y el nombre exacto README.MD están registrados en las secciones 22 y 24.
+
+24. Aclaraciones del Capstone y corrección del nombre README.MD (2026-12-03)
+
+Aclaraciones del usuario y registro resultante del proyecto:
+- Secuencia de demostración: el usuario aclara que la discrepancia en el orden numerado de las funcionalidades del profesor fue un pequeño error de secuencia en las instrucciones, no un defecto de la topología de la mazmorra. La progresión real del mapa es válida: abrir Iron Door, llegar a Storage, ejecutar INTERACT LEVER, entrar en Workshop y luego encontrarse con el Goblin. No se requiere ningún cambio en el código del juego ni en la topología del mundo por este asunto. Las secciones 22 y la lista de próximas acciones de verificación reflejan esta aclaración.
+- Abstracción para el Code-Walkthrough: el usuario explicará el concepto de abstracción utilizando los contratos de interfaz implementados IInteractable e IOpenable. El código fuente actual no contiene una clase abstracta: Item es concreta y su miembro TryUse es virtual. El walkthrough debe distinguir correctamente la abstracción mediante interfaces del constructo separado de clase abstracta en C# y no debe afirmar que existe una clase abstracta. No se añadirá una clase abstracta únicamente para el video.
+- Nombre del archivo README: el entregable del Capstone requiere README.MD con la extensión en mayúsculas. El repositorio anteriormente contenía README.md; ahora se ha renombrado a README.MD en lesson-10. El contenido se conserva y se actualizó la referencia del árbol de directorios al nombre en mayúsculas. La raíz del repositorio se recuperó después del cambio y se verificó que contiene README.MD y no README.md.
+- Entregables de video: el Demo Video (5–7 minutos) y el Code-Walkthrough Video (10–15 minutos) todavía no se han grabado ni publicado. Su estado sigue PENDIENTE; quedan pendientes Closed Captions, visibilidad de publicación y comprobación de enlaces.
+
+Límites de cambios y verificación:
+- La corrección del nombre README modifica únicamente el nombre/archivo de documentación. La revisión del RTM cambia únicamente la documentación. No se modificaron archivos de código fuente del juego ni archivos de pruebas automatizadas.
+- Los éxitos más recientes de dotnet build y dotnet test informados por el usuario siguen registrados en la sección 23. No se volvieron a ejecutar como parte de esta corrección documental y del nombre de archivo.
+
