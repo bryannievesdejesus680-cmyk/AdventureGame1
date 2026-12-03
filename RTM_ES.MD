@@ -201,3 +201,104 @@ Acciones siguientes requeridas (actualizadas por la sección de seguimiento 13):
 
 Conclusión de estado en el momento de la revisión inicial de la Lección 05: el comportamiento principal de Lamp se había verificado manualmente, mientras que la propiedad de la constante USE, el límite de varias Lamps activas y las comprobaciones restantes de USE/Grue seguían abiertas. La implementación de seguimiento y el estado pendiente de esta sección histórica quedan superados por la evidencia de verificación del 2026-12-03 en la sección 14.
 
+
+11. Registro de verificación manual del juego de las Lecciones 07–09 (2026-12-02)
+Las siguientes observaciones se basan en las transcripciones de consola suministradas por el usuario para el proyecto acumulativo. Constituyen evidencia de juego manual, no resultados de pruebas automatizadas. El resultado posterior de compilación/pruebas automatizadas está registrado por separado en la sección 12.
+
+11.1 Regresión de Lamp y oscuridad (integración de la Lección 05 / Lamp de la Lección 09)
+- En una partida nueva, el jugador recogió Lamp en Gallery y se movió al NORTH hacia Archive. Sin una Lamp activa, el juego mostró únicamente “It is dark. You cannot see the room or its contents.”
+- USE LAMP encendió la Lamp que llevaba el jugador y le permitió inspeccionar Archive. Los comandos USE repetidos alternaron la Lamp a apagada (“The room falls dark.”) y nuevamente encendida.
+- El jugador dejó la Lamp encendida en Archive. LOOK mostró entonces la descripción y el contenido de Archive, incluida Lamp, lo que confirmó que una Lamp activa que se deja en una habitación continúa iluminando la habitación actual.
+- El jugador recuperó Lamp, la apagó, regresó al SOUTH hacia Gallery y la dejó allí. Al volver a entrar en Archive, apareció el mensaje de habitación oscura; GO SOUTH permitió regresar de forma segura a Gallery.
+- Estas observaciones verifican el encendido/apagado y la iluminación de una Lamp que lleva el jugador, la iluminación y recuperación de una Lamp activa que se deja en una habitación, y el comportamiento de oscuridad después de que la Lamp apagada deja de estar en Archive. El escenario separado de varias Lamps activas no se ejecutó.
+
+11.2 Recorrido de Door, Lever y estado del mundo (integración de la Lección 07; comportamiento de Iron Door)
+- Gallery mostró Iron Door hacia el EAST como cerrada con llave. Después de obtener Iron Key en Archive, OPEN IRON DOOR informó que Iron Door se había desbloqueado y abierto.
+- En Storage, GO NORTH antes de activar Lever informó que no existía una salida y mantuvo al jugador en Storage.
+- INTERACT sin nombre de objeto devolvió el mensaje de uso esperado. INTERACT LEVER informó entonces que se había abierto un nuevo pasaje hacia el NORTH; GO NORTH entró en Workshop.
+- La primera activación de Lever y el recorrido hacia adelante están verificados manualmente. En esta actualización no se comprobó la interacción repetida, el recorrido recíproco de regreso después de la activación ni la prioridad del Grue.
+
+11.3 Transiciones de estado de Goblin, Weapon y Potion (Lecciones 08–09)
+- Workshop mostró un Goblin activo. En una ejecución manual, GO EAST mientras el jugador estaba Healthy quedó bloqueado; el jugador permaneció en Workshop y el ataque del Goblin cambió al jugador a Wounded.
+- USE WEAPON informó que el Goblin había sido derrotado. En una ruta completa separada, el jugador se movió luego al EAST hacia Inner Hall, lo que confirmó que el Goblin derrotado ya no protegía ese pasaje.
+- En una comprobación de Potion con el jugador Healthy, USE POTION devolvió “You are already Healthy. The Potion is not needed.” Un INVENTORY posterior todavía mostraba Potion, lo que confirmó que el uso sin efecto no la consumió.
+- En la comprobación con el jugador Wounded, después del ataque del Goblin el jugador utilizó WEAPON para derrotarlo y luego utilizó POTION. El juego informó la recuperación y el estado Healthy; el INVENTORY posterior ya no mostraba Potion, lo que confirmó que se consumió después de curar exitosamente.
+- En esta actualización no se probó el segundo intento de cruzar la salida todavía protegida cuando el jugador ya estaba Wounded ni la fatalidad resultante. Los casos de colocación de Goblin registrado, no registrado, remoto y sin guardia también seguían pendientes.
+
+11.4 Rechazo de entradas y ruta completa de Treasure/Victory
+- Las direcciones inválidas, como GO ORTH y GO EAS, se rechazaron con el mensaje de direcciones admitidas. GO NORTH en Storage antes de activar Lever se rechazó como una salida no disponible.
+- INTERACT sin argumento, TAKE CHEST KET y OPEN TREASURE se rechazaron con mensajes explicativos; después, las operaciones correctamente escritas TAKE CHEST KEY y OPEN TREASURE CHEST tuvieron éxito.
+- La ruta manual completa recorrió Entrance → Gallery → Archive → Gallery → Storage → Workshop → Inner Hall. El jugador recogió Chest Key, desbloqueó Treasure Chest, recogió Treasure y el juego imprimió “You recovered the Treasure. Victory!”
+- Esto confirma la ruta manual de victoria completa observada y la validación representativa de entradas/objetivos. No sustituye las pruebas de regresión automatizadas ni demuestra todos los escenarios de aceptación de GDD.
+
+11.5 Colocación y recogida ampliadas de objetos (rama lesson-10 actual)
+- La rama lesson-10 actual coloca Silver Coin y Ancient Map en Gallery y Golden Key en Archive. La vista de la rama GitHub mostró el commit más reciente b617c8d (“Add Silver Coin Ancient Map and Golden Key”); el Program.cs recuperado confirma estas tres colocaciones.
+- La salida manual de consola mostró en Gallery los objetos Old Coin, Copper Ring, Lamp, Silver Coin y Ancient Map. Con Lamp encendida, Archive mostró Brass Token, Iron Key y Golden Key.
+- TAKE ANCIENT MAP, TAKE IRON KEY y TAKE GOLDEN KEY tuvieron éxito. Iron Key abrió Iron Door; el jugador entró luego en Storage, activó Lever, derrotó con Weapon al Goblin de Workshop, entró en Inner Hall, recogió Chest Key, abrió Treasure Chest y recuperó Treasure.
+- Silver Coin se observó en Gallery, pero no se recogió en la transcripción suministrada. Golden Key se recogió, pero no se observó su uso; no se afirma que se haya verificado el uso de Golden Key.
+- Estas observaciones verifican las nuevas ubicaciones/visualización de objetos y las operaciones TAKE exitosas registradas, mientras que la ruta completa continúa demostrando Treasure/Victory con el contenido ampliado del mundo.
+
+Impacto de estado de este registro manual:
+- AGB-FR-005 permanece IMPLEMENTADO—VERIFICADO para el comportamiento registrado de ocultación de habitaciones oscuras. AGB-FR-007 está IMPLEMENTADO—VERIFICADO después de que la regresión de Lamp activa dejada en una habitación se aprobara en la última ejecución automatizada de 100/100 (sección 12), además de las observaciones manuales exitosas de Lamp anteriores.
+- AGB-FR-012, AGB-FR-013 y AGB-RULE-005 están IMPLEMENTADO—VERIFICADO para el despacho USE de objetos que lleva el jugador y los efectos de Lamp, Potion y Weapon observados.
+- En el momento de este registro manual del 2026-12-02, AGB-FR-017 seguía IMPLEMENTADO—SIN VERIFICAR porque no se había comprobado manualmente la interacción repetida con Lever. La verificación automatizada posterior está registrada en la sección 17.
+- AGB-FR-020 permanece IMPLEMENTADO—SIN VERIFICAR porque no se había probado la transición fatal en un segundo intento contra una salida protegida cuando el jugador ya estaba Wounded.
+- AGB-FR-019 y los requisitos más amplios de criaturas siguen PARCIALES; se observó la guardia del Goblin de Workshop y el recorrido después de derrotarlo, pero otros casos de colocación/comportamiento de criaturas quedan fuera de esta ejecución.
+- AGB-NFR-001–004 y AGB-RULE-003–004 permanecen PARCIALES porque la evidencia manual cubre mensajes representativos de consola, cambios de estado y la ruta de victoria, no todo el alcance del curso.
+
+12. Última ejecución confirmada de compilación y pruebas automatizadas antes del seguimiento de la Lección 05 (2026-12-02)
+Evidencia de verificación suministrada por el usuario desde la raíz del proyecto acumulativo C:\Users\Bryan\AdventureGame1, Windows 10, .NET 10.0.11.
+
+Compilación:
+- Comando: dotnet build
+- Resultado: APROBADO. La restauración terminó; tanto AdventureGame como AdventureGame.Tests se compilaron correctamente para net10.0. Resumen de consola: “Build succeeded in 2.0s”.
+
+Pruebas automatizadas:
+- Comando: dotnet test
+- Adaptador xUnit VSTest: 3.1.4; entorno de ejecución: .NET 10.0.11.
+- Resultado: APROBADO. Resumen: 100 pruebas en total, 100 aprobadas, 0 fallidas y 0 omitidas; duración 1.4 s.
+- La prueba que había fallado anteriormente, AdventureGame.Tests.GrueCommandTests.DroppedActiveLamp_PreservesLightAndPermitsTakeButNotUncarriedUse, se aprobó como parte de esta ejecución completa.
+- La invocación de dotnet test también volvió a compilar ambos proyectos y terminó con “Build succeeded in 2.9s”.
+
+Corrección de regresión y estado de la rama actual:
+- La ejecución anterior de 99/100 se conserva como evidencia histórica de un fallo. Su error en GrueCommandTests.cs:74 se debía a que esperaba la subcadena exacta de lista de objetos Items: Brass Token, Iron Key, Lamp; esa aserción era frágil cuando había objetos válidos adicionales en Archive.
+- La prueba ahora aísla la línea Items: después de dejar Lamp y comprueba por separado que Brass Token, Iron Key y Lamp aparezcan en esa línea. Esto conserva la comprobación de regresión y permite que existan otros objetos válidos en Archive.
+- La vista de la rama GitHub lesson-10 mostró el commit más reciente b617c8d, “Add Silver Coin Ancient Map and Golden Key”. El Program.cs remoto actual contiene Silver Coin y Ancient Map en Gallery y Golden Key en Archive; el GrueCommandTests.cs remoto actual contiene la aserción más resistente para Lamp dejada en una habitación.
+- Un intento de compilación anterior no pudo reemplazar el ejecutable porque un proceso de AdventureGame que seguía abierto mantenía bloqueado el archivo. Después de terminar ese proceso, la compilación posterior y la ejecución completa de pruebas terminaron correctamente. Fue un problema de bloqueo de archivo, no un fallo pendiente de compilación o pruebas.
+
+Impacto y verificación pendiente:
+- AGB-FR-007 vuelve a IMPLEMENTADO—VERIFICADO: la regresión de Lamp activa dejada en una habitación ahora se aprueba en la suite completa de 100/100, junto con las observaciones manuales de iluminación de Lamp, recuperación y oscuridad de la sección 11.
+- Las partes de compilación y pruebas automatizadas de AGB-NFR-005 están verificadas. Mantener AGB-NFR-005 como PARCIAL porque el README.md actual solo contiene el título del proyecto, la fecha y el autor; todavía no proporciona instrucciones de configuración, compilación, pruebas y ejecución.
+- El resultado 99/100 queda superado por esta última ejecución de 100/100, pero permanece registrado como evidencia histórica del problema de la aserción y su corrección.
+- En el momento de este registro de la sección 12, el trabajo de seguimiento de la Lección 05 seguía abierto. La propiedad de USE, la prueba de varias Lamps activas, los objetivos USE que el jugador no lleva o que no existen, la respuesta alternativa de objetos no compatibles y las comprobaciones de prioridad del Grue se completaron posteriormente y están verificadas en la sección 14.
+- Otras comprobaciones pendientes permanecen enumeradas en la sección 7, incluidas la interacción repetida con Lever y el recorrido recíproco, la transición fatal del Goblin cuando el jugador ya está Wounded y los casos más amplios de colocación/comportamiento del Goblin.
+
+13. Implementación de seguimiento de la Lección 05 y verificación pendiente
+Los siguientes cambios se aplicaron a la rama acumulativa lesson-10 después de la ejecución de 100/100 de la sección 12. Son cambios de código fuente y pruebas únicamente; aquí no se afirma un nuevo resultado de compilación o pruebas.
+
+Conformidad del código fuente:
+- ICommand ahora declara public const string USE = "USE", siguiendo el patrón compartido de propiedad de verbos de comando establecido en la Lección 04.
+- Se eliminó la constante duplicada Program.USE. Program continúa resolviendo USE mediante su importación estática existente de ICommand.
+- UseCommand.Verb ahora devuelve ICommand.USE; LampTests.UseCommand_ImplementsTheInheritedInterface ahora valida la sintaxis y el despacho mediante ICommand.USE.
+- El diseño polimórfico posterior Item.TryUse / Lamp.TryUse / Potion.TryUse / Weapon.TryUse permanece intacto.
+
+Cobertura de regresión:
+- La prueba de Lamp que antes estaba combinada se dividió en Lamp_UncarriedUseIsRejectedWithoutChangingLampState y Lamp_MultipleActiveLampsKeepRoomLitUntilLastLampIsOff. La última enciende dos Lamps que lleva el jugador, apaga una mientras confirma que la habitación continúa iluminada, luego apaga la última Lamp activa y confirma que la habitación queda oscura.
+- La prueba de respuesta alternativa de Item normal ahora también confirma que un Item no compatible que lleva el jugador permanece en el inventario después de que TryUse lo rechace.
+- Una nueva prueba del Grue a nivel de consola lleva un Item normal a Archive, apaga la Lamp que lleva el jugador e intenta USE el Item normal en la oscuridad. Afirma que el Grue interrumpe el comando antes de que se imprima la respuesta alternativa normal de Item no compatible.
+- Las pruebas existentes continúan cubriendo objetivos USE que el jugador no lleva o que no existen en la oscuridad, USE mal formado sin objetivo (que sigue siendo seguro y permite retirarse), la reactivación segura de Lamp y la retirada segura después de apagarla o dejar una Lamp activa mediante DROP.
+
+Estado de verificación:
+- En el momento en que se escribió la sección 13, estos cambios de código/pruebas seguían SIN VERIFICAR a la espera de una nueva compilación/ejecución de pruebas. Este estado pendiente queda superado por la compilación exitosa y la ejecución de 102/102 pruebas del 2026-12-03 registrada en la sección 14.
+- El resultado de 100/100 de la sección 12 es anterior a estos cambios de seguimiento y permanece como evidencia histórica únicamente del commit anterior. La sección 14 registra el resultado posterior de 102/102 para el código y las pruebas de seguimiento.
+- La nueva ejecución automatizada y las cuatro comprobaciones manuales específicas de aceptación de USE/Grue se completaron el 2026-12-03; sus resultados observados y el impacto sobre los estados de requisitos están registrados en la sección 14.
+
+14. Registro de verificación de seguimiento de la Lección 05 (2026-12-03)
+El usuario sincronizó la rama local lesson-10 con el commit GitHub bc10b903f54565e4ecc0507cdbff3bf9c34e32de y luego suministró la siguiente evidencia reciente de compilación, pruebas automatizadas y consola manual. Esta sección sustituye las declaraciones de verificación pendiente de las secciones 10, 12 y 13 cuando se refieren a los cambios de seguimiento de la Lección 05.
+
+Conformidad del código fuente y cobertura de regresión:
+- ICommand es dueño de la constante compartida USE; se eliminó la declaración duplicada Program.USE y UseCommand.Verb devuelve ICommand.USE.
+- LampTests.UseCommand_ImplementsTheInheritedInterface comprueba la constante compartida de la interfaz y el despacho del comando.
+- ItemUseTests.Lamp_MultipleActiveLampsKeepRoomLitUntilLastLampIsOff verifica que apagar una de dos Lamps activas no oscurezca la habitación, mientras que apagar la última Lamp activa sí lo hace.
+- ItemUseTests.Lamp_UncarriedUseIsRejectedWithoutChangingLampState verifica el rechazo de una Lamp que el jugador no lleva sin cambiar su estado.
+
