@@ -49,6 +49,17 @@ public class Program
 		Item copperRing = new Item(
 				"Copper Ring",
 				"A small ring with a dull copper finish.");
+		Item silverCoin = new Item(
+		"Silver Coin",
+		"A shiny silver coin.");
+
+		Item ancientMap = new Item(
+				"Ancient Map",
+				"An old map showing the dungeon.");
+
+		Item goldenKey = new Item(
+				"Golden Key",
+				"A key made of gold.");
 
 		Lamp lamp = new Lamp(
 				"Lamp",
@@ -77,6 +88,10 @@ public class Program
 		gallery.AttachDoor(EAST, ironDoor);
 		archive.PlaceItem(brassToken);
 		archive.PlaceItem(ironKey);
+		gallery.PlaceItem(silverCoin);
+		gallery.PlaceItem(ancientMap);
+
+		archive.PlaceItem(goldenKey);
 
 		Player player = new Player(entrance);
 		IReadOnlyList<ICommand> commands = new ICommand[]
