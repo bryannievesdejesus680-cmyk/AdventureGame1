@@ -1,102 +1,102 @@
 # AdventureGame
 
-A text-based console adventure game built with C# and .NET 10. Explore the dungeon, collect and use items, solve obstacles, defeat the Goblin, and recover the Treasure.
+AdventureGame es un videojuego de aventura que se ejecuta en la consola y está desarrollado en C# con .NET 10. Explora la mazmorra, recoge y utiliza objetos, supera obstáculos, derrota al Goblin y recupera el Tesoro.
 
-**Author:** Bryan Nieves De Jesus  
-**Course:** COMP2400 — Adventure Game
+**Autor:** Bryan Nieves De Jesus  
+**Curso:** COMP2400 — Adventure Game
 
-## Requirements
+## Requisitos
 
 - .NET 10 SDK
-- Git (to clone the repository)
+- Git (para clonar el repositorio)
 
-To confirm that the .NET SDK is installed, run:
+Para comprobar que el SDK de .NET está instalado, ejecuta:
 
 ```bash
 dotnet --version
 ```
 
-Use a .NET 10 SDK to build and run this project.
+Se requiere el SDK de .NET 10 para compilar y ejecutar este proyecto.
 
-## Get the project
+## Obtener el proyecto
 
-Clone the `lesson-10` branch and enter the project directory:
+Clona la rama `lesson-10` y entra en la carpeta del proyecto:
 
 ```bash
 git clone -b lesson-10 https://github.com/bryannievesdejesus680-cmyk/AdventureGame1.git
 cd AdventureGame1
 ```
 
-If you already cloned the repository, update your local `lesson-10` branch:
+Si ya clonaste el repositorio, actualiza tu rama local `lesson-10`:
 
 ```bash
 git switch lesson-10
 git pull --ff-only origin lesson-10
 ```
 
-## Restore dependencies
+## Restaurar las dependencias
 
-From the repository root, run:
+Desde la carpeta principal del repositorio, ejecuta:
 
 ```bash
 dotnet restore
 ```
 
-This restores the dependencies required by the game and its xUnit test project. The build and test commands also restore dependencies automatically when needed.
+Este comando restaura las dependencias que necesitan el juego y el proyecto de pruebas xUnit. Los comandos de compilación y pruebas también restauran las dependencias automáticamente cuando es necesario.
 
-## Build the project
+## Compilar el proyecto
 
-From the repository root:
+Desde la carpeta principal del repositorio, ejecuta:
 
 ```bash
 dotnet build
 ```
 
-A successful build compiles both the AdventureGame application and the AdventureGame.Tests project.
+Si la compilación termina correctamente, se habrán compilado tanto la aplicación AdventureGame como el proyecto AdventureGame.Tests.
 
-## Run the automated tests
+## Ejecutar las pruebas automatizadas
 
-Run the complete test suite from the repository root:
+Para ejecutar toda la colección de pruebas desde la carpeta principal del repositorio, utiliza:
 
 ```bash
 dotnet test
 ```
 
-The tests use xUnit. A successful run reports the total number of tests and the number that passed, failed, or were skipped.
+Las pruebas utilizan xUnit. Al finalizar, el resultado muestra el total de pruebas y cuántas fueron aprobadas, fallidas o ignoradas.
 
-To run only the test project:
+Para ejecutar solamente el proyecto de pruebas:
 
 ```bash
 dotnet test tests/AdventureGame.Tests/AdventureGame.Tests.csproj
 ```
 
-## Run the game
+## Ejecutar el juego
 
-Start the console game from the repository root:
+Para iniciar el juego en la consola desde la carpeta principal del repositorio, ejecuta:
 
 ```bash
 dotnet run --project src/AdventureGame
 ```
 
-The game starts in the Entrance room and displays the available commands.
+El juego comienza en la habitación Entrance y muestra los comandos disponibles.
 
-## Available commands
+## Comandos disponibles
 
-| Command | Purpose |
+| Comando | Función |
 |---|---|
-| `GO <direction>` | Move in a direction: NORTH, SOUTH, EAST, or WEST. |
-| `LOOK` | Display the current room and its visible contents. |
-| `TAKE <item name>` | Pick up an item in the current room. |
-| `DROP <item name>` | Drop a carried item in the current room. |
-| `USE <item name>` | Use a carried item. Some items support a target, for example `USE WEAPON ON GOBLIN`. |
-| `OPEN <object name>` | Open a door or container when its requirements are met. |
-| `INTERACT <object name>` | Interact with a mechanism such as a Lever. |
-| `INVENTORY` | List the items currently carried by the player. |
-| `QUIT` | Exit the game. |
+| `GO <direction>` | Moverse en una dirección: NORTH, SOUTH, EAST o WEST. |
+| `LOOK` | Mostrar la habitación actual y su contenido visible. |
+| `TAKE <item name>` | Recoger un objeto que se encuentre en la habitación actual. |
+| `DROP <item name>` | Dejar en la habitación actual un objeto que el jugador lleva consigo. |
+| `USE <item name>` | Utilizar un objeto del inventario. Algunos objetos permiten indicar un objetivo; por ejemplo, `USE WEAPON ON GOBLIN`. |
+| `OPEN <object name>` | Abrir una puerta o un contenedor cuando se cumplen los requisitos necesarios. |
+| `INTERACT <object name>` | Interactuar con un mecanismo, como una palanca (Lever). |
+| `INVENTORY` | Mostrar los objetos que lleva el jugador. |
+| `QUIT` | Salir del juego. |
 
-Commands are not case-sensitive. Follow the feedback displayed by the game when an action is unavailable, an object is locked, or an argument is missing.
+Los comandos no distinguen entre mayúsculas y minúsculas. Sigue los mensajes que muestra el juego cuando una acción no está disponible, un objeto está cerrado con llave o falta algún argumento.
 
-## Project structure
+## Estructura del proyecto
 
 ```text
 AdventureGame1/
@@ -113,6 +113,6 @@ AdventureGame1/
         └── ...
 ```
 
-- `src/AdventureGame` contains the game application and gameplay classes.
-- `tests/AdventureGame.Tests` contains the automated xUnit tests.
-- `RTM.MD` contains the Requirements Traceability Matrix and verification records.
+- `src/AdventureGame`: contiene la aplicación del juego y las clases que implementan sus mecánicas.
+- `tests/AdventureGame.Tests`: contiene las pruebas automatizadas desarrolladas con xUnit.
+- `RTM.MD`: contiene la matriz de trazabilidad de requisitos (Requirements Traceability Matrix) y los registros de verificación.
