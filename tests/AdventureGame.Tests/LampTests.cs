@@ -89,13 +89,13 @@ public class LampTests
 
 		ICommand command = new UseCommand();
 
-		Assert.Equal(ICommand.USE, command.Verb);
+		Assert.Equal(Program.USE, command.Verb);
 
 		Assert.False(command.HasValidArguments(
-				new[] { ICommand.USE }, out _));
+				new[] { Program.USE }, out _));
 
 		Assert.True(command.HasValidArguments(
-				new[] { ICommand.USE, "LAMP" }, out _));
+				new[] { Program.USE, "LAMP" }, out _));
 
 		command.Execute(player, "LAMP");
 		Assert.True(lamp.IsOn);
