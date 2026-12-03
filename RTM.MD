@@ -1,7 +1,7 @@
 Adventure Game — Requirements Traceability Matrix (RTM)
 Document: RTM
 
-Revision: 8.0 — Cross-feature world-state persistence verification recorded
+Revision: 9.0 — README execution instructions documented and NFR-005 verified
 
 Updated: 2026-12-03
 
@@ -25,7 +25,7 @@ IMPLEMENTED—UNVERIFIED	The implementation and verification scenarios are speci
 PARTIAL	Only part of the requirement’s scope is implemented, or broader game/course coverage remains outstanding.
 
 
-Evidence rule: An expected test result or a prescribed command is not treated as an observed pass. Manual gameplay observations supplied on 2026-12-02 are recorded in Section 11; the Lesson 05 follow-up observations supplied on 2026-12-03 are recorded in Section 14; Lesson 06 implementation history is recorded in Section 15 and its post-merge verification in Section 16; Lesson 07 source/test review and status updates are recorded in Section 17; cross-feature world-state persistence verification is recorded in Section 18. Manual observations are not represented as automated test results. Section 12 preserves the earlier 100/100 run as historical evidence; Section 14 records the 102/102 run before the Lesson 06 OPEN-constant refactor; Section 16 records a fresh 102/102 run after the Lesson 06 merge; Section 18 records the latest 104/104 run.
+Evidence rule: An expected test result or a prescribed command is not treated as an observed pass. Manual gameplay observations supplied on 2026-12-02 are recorded in Section 11; the Lesson 05 follow-up observations supplied on 2026-12-03 are recorded in Section 14; Lesson 06 implementation history is recorded in Section 15 and its post-merge verification in Section 16; Lesson 07 source/test review and status updates are recorded in Section 17; cross-feature world-state persistence verification is recorded in Section 18; README execution documentation and AGB-NFR-005 status are recorded in Section 19. Manual observations are not represented as automated test results. Section 12 preserves the earlier 100/100 run as historical evidence; Section 14 records the 102/102 run before the Lesson 06 OPEN-constant refactor; Section 16 records a fresh 102/102 run after the Lesson 06 merge; Section 18 records the latest 104/104 run.
 3. Consolidated requirements traceability matrix
 Requirement / Reference	Required behavior / constraint	Implementation / Artifact	Verification / Evidence	Status	Notes
 AGB-FR-001	The dungeon contains multiple interconnected rooms.	Lesson 01: Room objects and reciprocal Connect graph. Lesson 07: Workshop and Lever-enabled Storage–Workshop connection.	Post-merge xUnit run (2026-12-03; Section 16) includes LeverTests.Activation_ConnectsOriginalRoomsOnceAndAllowsRoundTrip: the test checks initially absent exits, reciprocal Room references, movement through the new passage in both directions, and unchanged Player location during activation. The cumulative manual route also traversed the Lever-enabled passage (Section 11.4).	IMPLEMENTED—VERIFIED	The cumulative dungeon contains multiple interconnected rooms; the Lever-enabled Storage–Workshop connection is created reciprocally and traversed in both directions.
@@ -51,7 +51,7 @@ AGB-FR-020	A Healthy player attempting the guarded exit becomes Wounded without 
 AGB-FR-024	Death caused by a Goblin or the Grue ends play in defeat.	PlayerHealth, Player.Defeat, Player.IsDefeated, and Program post-command termination after a fatal encounter.	Fatal Goblin and Grue regression tests passed in the latest 102/102 xUnit run (2026-12-03; Section 14); the manual Grue scenario also printed the defeat message and terminated the game loop.	IMPLEMENTED—VERIFIED	Current automated regression evidence and the manual Grue defeat scenario confirm termination after defeat.
 AGB-FR-025	QUIT ends play voluntarily.	Program.Main handles QUIT before the darkness hazard; NormalizeInput(null) maps end-of-input to QUIT.	Lesson03DarknessGrueTests.QuitAndEndOfInput_AreSafeInDarkness passed in the current 98/98 xUnit run (2026-12-02). Manual run also confirmed QUIT exits normally after the safe retreat.	IMPLEMENTED—VERIFIED	Automated tests cover QUIT and EOF in darkness; the manual console run confirmed voluntary exit.
 AGB-NFR-001–004	Provide a text interface, clear feedback, robust input handling, and understandable outcomes for accepted, rejected and interrupted actions.	Console command loop and input guards; command feedback; USE success/failure responses; Grue interruption.	Manual run (2026-12-02): incomplete INTERACT, invalid directions, misspelled TAKE/OPEN targets and unavailable movement returned explanatory feedback; the complete route from Entrance through Gallery, Archive, Storage, Workshop and Inner Hall ended with “You recovered the Treasure. Victory!” Earlier Grue and syntax-order observations remain recorded in Sections 8–9.	PARTIAL	The cumulative interface and end-to-end victory flow were manually exercised; the wider course-level requirements and remaining edge cases are not all verified.
-AGB-NFR-005	Maintain a buildable, testable cumulative source project and provide execution instructions.	Cumulative source project, xUnit test project, dotnet build, dotnet test and dotnet run instructions.	Latest user-supplied run on lesson-10 (2026-12-03; .NET 10.0.11; Section 18): dotnet build PASSED for AdventureGame and AdventureGame.Tests; dotnet test PASSED: 104 total, 104 succeeded, 0 failed, 0 skipped. README.md still contains only the project title, date and author; it does not provide setup, build, test or run instructions.	PARTIAL	Buildability and the full automated suite are verified. Keep PARTIAL until README.md provides clear setup, build, test and run instructions.
+AGB-NFR-005	Maintain a buildable, testable cumulative source project and provide execution instructions.	Cumulative C#/.NET 10 source project, xUnit test project, and README.md setup, restore, build, test and run instructions.	README.md now documents the .NET 10 SDK prerequisite; cloning/updating the lesson-10 branch; dependency restoration; solution build; full and targeted xUnit test commands; launching the console game; available commands; and repository layout (Section 19). The latest user-supplied source verification (Section 18; 2026-12-03) passed dotnet build and dotnet test: 104 total, 104 succeeded, 0 failed, 0 skipped. The README update changed documentation only; no source or test code was changed.	IMPLEMENTED—VERIFIED	The cumulative source has a recorded successful build and complete test run, and README.md provides the steps needed to restore, build, test and run the application.
 AGB-NFR-006	Provide context-sensitive feedback for representative Grue encounters.	ICommand.DescribeInterruptedAttempt is implemented by each command type; Program invokes the selected command’s description only after the hazard decision.	Lesson03DarknessGrueTests and the Lesson 05 follow-up Grue tests passed in the 102/102 run recorded in Section 14; the latest cumulative 104/104 run (2026-12-03; Section 18) also passed. Manual USE interruption in dark Archive displayed the heavy-movement narration followed by Grue defeat; malformed USE in darkness displayed syntax feedback and permitted safe retreat.	IMPLEMENTED—VERIFIED	Narration describes the interrupted attempt and does not claim that the normal action succeeded; malformed syntax is rejected before the hazard.
 AGB-RULE-001	Every physical item occupies a valid game location.	Initial dungeon placement plus Room.PlaceItem and Player.TryTake/TryDrop.	Lesson 02 explicitly notes PlaceItem rejects a duplicate reference within one Room but does not enforce uniqueness across different Room instances. The 88/88 passing test run confirms supported TAKE/DROP transfers maintain source/destination membership; it does not establish a global guard against direct cross-room duplicate setup.	PARTIAL	Supported TAKE/DROP transfers maintain the intended location, but direct setup code can place the same reference in different rooms.
 AGB-RULE-002	Taking and dropping transfer items between room and inventory.	Player.TryTake and Player.TryDrop move the original Item reference; TryDrop removes the selected inventory index.	TakeTests identity, source/destination membership, rejection and persistence checks passed within the 88/88 xUnit run (2026-12-02); manual DROP/travel/retake sequence also passed.	IMPLEMENTED—VERIFIED	No Item is cloned during a successful transfer.
@@ -416,7 +416,7 @@ Lesson 07 requirement status impact:
 - AGB-FR-017 is IMPLEMENTED—VERIFIED: the automated suite covers INTERACT validation and lookup, Lever activation, repeated activation, reciprocal traversal, mechanism display and Grue precedence; the first activation and forward traversal also have manual evidence in Section 11.2.
 - AGB-FR-006 remains IMPLEMENTED—VERIFIED, with the Lesson 07 malformed-versus-well-formed INTERACT darkness regression added to the recorded automated evidence.
 - AGB-RULE-003 remains PARTIAL: session-level Lever/world-state persistence is covered, but this evidence is not a save/load test and does not establish every world-state persistence case.
-- AGB-NFR-005 remains PARTIAL until README.md provides clear setup, build, test and run instructions.
+- AGB-NFR-005 was PARTIAL at the time of this Lesson 07 record; its status is updated in Section 19 after README.md was completed.
 - This record closes the documented Lesson 07 Lever/INTERACT verification work only. It does not close Lesson 08, Lesson 09 or the remaining broader course-level requirements.
 
 
@@ -443,4 +443,24 @@ Automated verification evidence supplied by the user on 2026-12-03 from `C:\User
 Requirement status impact:
 - AGB-RULE-003 is updated from PARTIAL to IMPLEMENTED—VERIFIED for the in-session persistence scope stated above.
 - AGB-FR-020 remains IMPLEMENTED—UNVERIFIED because the fatal second guarded attempt when the player is already Wounded is still untested, even though the defeated-Goblin persistence and post-defeat passage are now verified.
-- AGB-NFR-005 remains PARTIAL: build and test execution are verified, but README.md still lacks clear setup, build, test and run instructions.
+- AGB-NFR-005 is updated in Section 19 after README.md was completed with setup, restore, build, test and run instructions.
+
+
+19. README.md execution instructions and AGB-NFR-005 verification (2026-12-03)
+
+Documentation update:
+- Replaced the previous title/author-only README with a project guide.
+- Documented the required .NET 10 SDK and Git prerequisite.
+- Added clone instructions for the `lesson-10` branch and pull instructions for an existing local clone.
+- Added commands to restore dependencies (`dotnet restore`), build the solution (`dotnet build`), run the full xUnit suite (`dotnet test`), run the test project directly, and launch the game (`dotnet run --project src/AdventureGame`).
+- Documented the available gameplay commands and their basic purposes.
+- Added the repository directory layout and descriptions of the source, test and RTM files.
+
+Verification evidence:
+- The latest user-supplied source verification remains the 2026-12-03 run recorded in Section 18: `dotnet build` PASSED and `dotnet test` PASSED with 104 total, 104 succeeded, 0 failed and 0 skipped.
+- The README update was documentation-only; no application or test source files changed. No new build or test run is claimed after this documentation update.
+- The README content was fetched from the updated `lesson-10` branch and confirmed to contain the setup, restore, build, test, run and command-reference sections.
+
+Requirement status impact:
+- AGB-NFR-005 is updated from PARTIAL to IMPLEMENTED—VERIFIED. The project has recorded successful build/test evidence and README.md now provides execution instructions.
+- This status verifies documentation and the recorded source build/test state; it does not certify requirements outside AGB-NFR-005.
