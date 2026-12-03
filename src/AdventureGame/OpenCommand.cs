@@ -4,7 +4,7 @@ namespace AdventureGame;
 
 public class OpenCommand : ICommand
 {
-	public string Verb => Program.OPEN;
+	public string Verb => ICommand.OPEN;
 
 	public bool HasValidArguments(string[] words, out string message)
 	{
