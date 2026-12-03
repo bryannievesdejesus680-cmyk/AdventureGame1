@@ -29,7 +29,7 @@ Desde la carpeta principal del repositorio, ejecuta:
 dotnet restore
 ```
 
-Este comando restaura las dependencias que necesitan el juego y el proyecto de pruebas xUnit. Los comandos de compilación y pruebas también restauran las dependencias automáticamente cuando es necesario.
+Este comando restaura las dependencias que necesita el juego y el proyecto de pruebas xUnit. Los comandos de compilación y pruebas también restauran las dependencias automáticamente cuando es necesario.
 
 ## Compilar el proyecto
 
