@@ -1,6 +1,8 @@
 
+
 using System;
 using System.IO;
+using System.Collections.Generic;
 using Xunit;
 
 namespace AdventureGame.Tests;
@@ -14,7 +16,7 @@ public class LeverTests
 		Room storage = new Room("Storage", "A lit storeroom.");
 		Room workshop = new Room("Workshop", "A lit workshop.");
 		Lever lever = new Lever("Lever", storage, workshop, Room.NORTH);
-		storage.PlaceLever(lever);
+		storage.PlaceInteractable(lever);
 		Player player = new Player(storage);
 
 		Assert.Null(storage.GetNeighbor(Room.NORTH));
@@ -51,25 +53,30 @@ public class LeverTests
 		Room storage = new Room("Storage", "A lit storeroom.");
 		Room workshop = new Room("Workshop", "A lit workshop.");
 		Room gallery = new Room("Gallery", "A lit gallery.");
+
 		Lever lever = new Lever("Brass Lever", storage, workshop, Room.NORTH);
-		gallery.PlaceLever(lever);
+		gallery.PlaceInteractable(lever);
+
 		ICommand command = new InteractCommand();
 
-		Assert.Same(lever, gallery.FindLever("brass lever"));
-		Assert.Null(storage.FindLever("Brass Lever"));
+		Assert.Same(lever, gallery.FindInteractable("brass lever"));
+		Assert.Null(storage.FindInteractable("Brass Lever"));
+
 		Assert.Contains("You cannot interact", Capture(() =>
 				command.Execute(new Player(storage), "BRASS LEVER")));
+
 		Assert.False(lever.IsActivated);
 		Assert.Null(storage.GetNeighbor(Room.NORTH));
 		Assert.Null(workshop.GetNeighbor(Room.SOUTH));
 
 		Assert.Contains("You pull the Brass Lever", Capture(() =>
 				command.Execute(new Player(gallery), "BRASS LEVER")));
+
 		Assert.True(lever.IsActivated);
 		Assert.Same(workshop, storage.GetNeighbor(Room.NORTH));
 		Assert.Same(storage, workshop.GetNeighbor(Room.SOUTH));
 		Assert.Null(gallery.GetNeighbor(Room.NORTH));
-		Assert.Same(lever, Assert.Single(gallery.Levers));
+		Assert.Same(lever, Assert.Single(gallery.Interactables));
 	}
 
 	[Fact]
@@ -79,35 +86,38 @@ public class LeverTests
 		Room storage = new Room("Storage", "A lit storeroom.");
 		Room workshop = new Room("Workshop", "A lit workshop.");
 		Room vault = new Room("Vault", "A lit vault.");
+
 		Lever brass = new Lever("Brass Lever", storage, workshop, Room.NORTH);
 		Lever iron = new Lever("Iron Lever", storage, vault, Room.EAST);
 
-		Assert.Empty(gallery.Levers);
-		gallery.PlaceLever(brass);
-		gallery.PlaceLever(iron);
+		Assert.Empty(gallery.Interactables);
 
-		Assert.Equal(2, gallery.Levers.Count);
-		Assert.Same(brass, gallery.FindLever("BRASS LEVER"));
-		Assert.Same(iron, gallery.FindLever("iron lever"));
-		Assert.Null(gallery.FindLever("missing"));
+		gallery.PlaceInteractable(brass);
+		gallery.PlaceInteractable(iron);
+
+		Assert.Equal(2, gallery.Interactables.Count);
+		Assert.Same(brass, gallery.FindInteractable("BRASS LEVER"));
+		Assert.Same(iron, gallery.FindInteractable("iron lever"));
+		Assert.Null(gallery.FindInteractable("missing"));
 
 		Assert.Throws<ArgumentNullException>(() =>
-				gallery.PlaceLever(null!));
+				gallery.PlaceInteractable(null!));
 
 		Assert.Throws<ArgumentException>(() =>
-				gallery.PlaceLever(new Lever(" ", storage, vault, Room.EAST)));
+				gallery.PlaceInteractable(
+						new Lever(" ", storage, vault, Room.EAST)));
 
 		Assert.Throws<InvalidOperationException>(() =>
-				gallery.PlaceLever(brass));
+				gallery.PlaceInteractable(brass));
 
 		Assert.Throws<InvalidOperationException>(() =>
-				gallery.PlaceLever(
+				gallery.PlaceInteractable(
 						new Lever("brass lever", storage, vault, Room.EAST)));
 
 		Assert.Throws<NotSupportedException>(() =>
-				((System.Collections.Generic.IList<Lever>)gallery.Levers).Clear());
+				((IList<IInteractable>)gallery.Interactables).Clear());
 
-		Assert.Equal(2, gallery.Levers.Count);
+		Assert.Equal(2, gallery.Interactables.Count);
 
 		Player player = new Player(gallery);
 		ICommand command = new InteractCommand();
@@ -144,12 +154,42 @@ public class LeverTests
 	{
 		Room storage = new Room("Storage", "A lit storeroom.");
 		Room workshop = new Room("Workshop", "A lit workshop.");
+
 		Lever lever = new Lever("Lever", storage, workshop, Room.NORTH);
 
-		Assert.Null(storage.FindLever("Lever"));
+		Assert.Null(storage.FindInteractable("Lever"));
 		Assert.True(lever.TryActivate(out _));
+
 		Assert.Same(workshop, storage.GetNeighbor(Room.NORTH));
 		Assert.Same(storage, workshop.GetNeighbor(Room.SOUTH));
+	}
+
+	[Fact]
+	public void Lever_ImplementsInteractableContractAndReportsStatus()
+	{
+		Room storage = new Room("Storage", "A lit storeroom.");
+		Room workshop = new Room("Workshop", "A lit workshop.");
+
+		Lever lever = new Lever("Lever", storage, workshop, Room.NORTH);
+
+		IInteractable interactable = lever;
+
+		Assert.Equal("Lever", interactable.Name);
+		Assert.Equal("inactive", interactable.Status);
+
+		Assert.True(interactable.TryInteract(out string message));
+
+		Assert.Equal(
+				"You pull the Lever. A new passage opens to the NORTH.",
+				message);
+
+		Assert.Equal("activated", interactable.Status);
+
+		Assert.False(interactable.TryInteract(out string repeated));
+
+		Assert.Equal(
+				"The Lever has already opened the passage.",
+				repeated);
 	}
 
 	[Fact]
@@ -157,13 +197,15 @@ public class LeverTests
 	{
 		Room storage = new Room("Storage", "A lit storeroom.");
 		Room workshop = new Room("Workshop", "A lit workshop.");
+
 		Lever lever = new Lever("Lever", storage, workshop, Room.NORTH);
-		storage.PlaceLever(lever);
+		storage.PlaceInteractable(lever);
 
 		Player player = new Player(storage);
 		ICommand command = new InteractCommand();
 
 		Assert.Equal(ICommand.INTERACT, command.Verb);
+
 		Assert.False(command.HasValidArguments(
 				new[] { ICommand.INTERACT }, out _));
 
@@ -174,7 +216,8 @@ public class LeverTests
 				command.Execute(player, "MICROPHONE"));
 
 		Assert.Contains(
-				"You cannot interact with MICROPHONE here.", unavailable);
+				"You cannot interact with MICROPHONE here.",
+				unavailable);
 
 		Assert.Null(storage.GetNeighbor(Room.NORTH));
 
@@ -190,8 +233,10 @@ public class LeverTests
 	{
 		Room storage = new Room("Storage", "A lit storeroom.");
 		Room workshop = new Room("Workshop", "A lit workshop.");
+
 		Lever lever = new Lever("Lever", storage, workshop, Room.NORTH);
-		storage.PlaceLever(lever);
+		storage.PlaceInteractable(lever);
+
 		Player player = new Player(storage);
 
 		Assert.Empty(storage.Items);

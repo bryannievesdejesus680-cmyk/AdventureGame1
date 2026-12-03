@@ -1,4 +1,6 @@
-﻿using AdventureGame;
+﻿using System;
+using System.Linq;
+using AdventureGame;
 using static AdventureGame.ICommand;
 using static AdventureGame.Room;
 using System.Collections.Generic;
@@ -24,7 +26,7 @@ public class Program
 		Room storage = new Room("Storage", "A small storeroom with stacked wooden crates.");
 		Room workshop = new Room("Workshop", "A quiet workshop lined with tools and benches.");
 		Lever lever = new Lever("Lever", storage, workshop, NORTH);
-		storage.PlaceLever(lever);
+		storage.PlaceInteractable(lever);
 		Room innerHall = new Room("Inner Hall", "A quiet hall behind the workshop.");
 
 
@@ -167,9 +169,14 @@ public class Program
 						verb == GO && target == player.ReturnDirection;
 
 				bool safeLampReactivation =
-						verb == USE &&
-						player.FindItem(target) is Lamp carriedLamp &&
-						!carriedLamp.IsOn;
+				verb == USE &&
+				UseCommand.TryParseArguments(
+				target,
+				out string itemName,
+				out string? targetName) &&
+				targetName is null &&
+				player.FindItem(itemName) is Lamp p_lamp &&
+				!p_lamp.IsOn;
 
 				if (!safeRetreat && !safeLampReactivation)
 				{
@@ -258,11 +265,13 @@ public class Program
 			}
 		}
 
-		foreach (Lever lever in room.Levers)
+
+		foreach (IInteractable interactable in room.Interactables)
 		{
-			string state = lever.IsActivated ? "activated" : "inactive";
-			Console.WriteLine($"  Mechanism: {lever.Name} ({state})");
+			Console.WriteLine(
+					$"  Mechanism: {interactable.Name} ({interactable.Status})");
 		}
+
 
 		foreach (Goblin goblin in room.Goblins)
 		{

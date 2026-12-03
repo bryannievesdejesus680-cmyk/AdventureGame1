@@ -85,6 +85,7 @@ public class ItemUseTests
 		Assert.False(Program.HasLight(player));
 	}
 
+
 	[Fact]
 	public void Potion_HealsWoundedPlayerAndConsumesOnlyThatInstance()
 	{
@@ -107,23 +108,30 @@ public class ItemUseTests
 		Assert.True(player.TryTake("Potion", out _));
 		Assert.True(player.TryTake("Old Coin", out _));
 
+		// The Goblin wounds the player by blocking the passage.
 		Assert.False(player.TryMove(Room.EAST, out _));
 		Assert.Equal(PlayerHealth.Wounded, player.Health);
+		Assert.True(goblin.IsActive);
 
 		Item selected = potion;
 
+		// A Potion does not require a target.
 		Assert.True(selected.TryUse(player, null, out string message));
 
 		Assert.Contains("Healthy", message);
 		Assert.Equal(PlayerHealth.Healthy, player.Health);
 
+		// Only the Potion is consumed.
 		Assert.False(player.Carries(potion));
 		Assert.DoesNotContain(potion, player.Inventory);
 		Assert.True(player.Carries(coin));
 		Assert.DoesNotContain(potion, workshop.Items);
 
-		Assert.False(selected.TryUse(player, null, out _));
+		// A consumed Potion cannot be used again.
+		Assert.False(selected.TryUse(player, null, out string unavailable));
+		Assert.Contains("must carry", unavailable);
 	}
+
 
 	[Fact]
 	public void Potion_WhileHealthyIsNotConsumedAndUncarriedPotionCannotHeal()
@@ -180,7 +188,11 @@ public class ItemUseTests
 
 		Item selected = weapon;
 
-		Assert.True(selected.TryUse(player, null, out string message));
+		Assert.False(selected.TryUse(player, null, out string missingTarget));
+		Assert.Contains("Specify a Goblin", missingTarget);
+		Assert.True(goblin.IsActive);
+
+		Assert.True(selected.TryUse(player, goblin.Name, out string message));
 
 		Assert.Contains("defeated", message);
 		Assert.False(goblin.IsActive);
@@ -190,7 +202,7 @@ public class ItemUseTests
 		Assert.True(player.Carries(weapon));
 		Assert.Equal(PlayerHealth.Wounded, player.Health);
 
-		Assert.False(selected.TryUse(player, null, out string repeated));
+		Assert.False(selected.TryUse(player, goblin.Name, out string repeated));
 		Assert.Contains("Nothing happens", repeated);
 
 		Assert.True(player.TryMove(Room.EAST, out _));

@@ -425,7 +425,7 @@ public class GrueCommandTests
 			"GO EAST", "TAKE LAMP", "USE LAMP", "GO NORTH", "TAKE IRON KEY",
 			"GO SOUTH", "OPEN IRON DOOR", "GO EAST", "TAKE WEAPON",
 			"INTERACT LEVER", "GO NORTH", "GO EAST", "TAKE POTION",
-			"USE POTION", "USE WEAPON", "GO EAST", "INVENTORY", "QUIT");
+			"USE POTION", "USE WEAPON ON GOBLIN", "GO EAST", "INVENTORY", "QUIT");
 
 		int wounded = output.IndexOf("You are Wounded.", StringComparison.Ordinal);
 		int healed = output.IndexOf("You drink the Potion and recover. You are Healthy.", StringComparison.Ordinal);
@@ -451,7 +451,9 @@ public class GrueCommandTests
 			"USE WEAPON", "INTERACT LEVER", "GO NORTH", "TAKE POTION",
 			"USE POTION", "INVENTORY", "QUIT");
 
-		Assert.Contains("There is no active Goblin here. Nothing happens.", output);
+		Assert.Contains(
+		"Specify a Goblin: USE <weapon name> ON <goblin name>.",
+		output);
 		Assert.Contains("You are already Healthy. The Potion is not needed.", output);
 		Assert.Contains("  - Potion:", output);
 		Assert.DoesNotContain("You are Wounded.", output);
@@ -475,7 +477,7 @@ public class GrueCommandTests
 			"GO EAST", "TAKE LAMP", "USE LAMP", "GO NORTH", "TAKE IRON KEY",
 			"GO SOUTH", "OPEN IRON DOOR", "GO EAST", "TAKE WEAPON",
 			"INTERACT LEVER", "GO NORTH", "GO EAST", "TAKE POTION",
-			"USE POTION", "USE WEAPON", "GO EAST", "OPEN TREASURE CHEST",
+			"USE POTION", "USE WEAPON ON GOBLIN", "GO EAST", "OPEN TREASURE CHEST",
 			"TAKE TREASURE", "TAKE CHEST KEY", "OPEN TREASURE CHEST",
 			"LOOK", "TAKE TREASURE", "QUIT");
 
@@ -504,7 +506,8 @@ public class GrueCommandTests
 		string output = Play(
 			"GO EAST", "TAKE LAMP", "USE LAMP", "GO NORTH", "TAKE IRON KEY",
 			"GO SOUTH", "OPEN IRON DOOR", "GO EAST", "TAKE WEAPON",
-			"INTERACT LEVER", "GO NORTH", "USE WEAPON", "GO EAST",
+			"INTERACT LEVER", "GO NORTH",
+      "USE WEAPON ON GOBLIN", "GO EAST",
 			"TAKE CHEST KEY", "OPEN TREASURE CHEST", "LOOK", "QUIT");
 
 		Assert.Contains("The Treasure is now in Inner Hall.", output);

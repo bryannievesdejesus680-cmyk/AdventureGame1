@@ -13,8 +13,11 @@ public class Room
 	public string Description { get; set; }
 	private readonly List<Item> _items = new List<Item>();
 	private readonly Dictionary<string, Door> _doors = new Dictionary<string, Door>();
-	private readonly List<Lever> _levers = new List<Lever>();
-	public IReadOnlyList<Lever> Levers => _levers.AsReadOnly();
+	private readonly List<IInteractable> _interactables = new List<IInteractable>();
+
+	public IReadOnlyList<IInteractable> Interactables =>
+			_interactables.AsReadOnly();
+
 	private readonly List<Goblin> _goblins = new List<Goblin>();
 	public IReadOnlyList<Goblin> Goblins => _goblins.AsReadOnly();
 	public bool IsLit { get; }
@@ -187,30 +190,37 @@ public class Room
 
 
 
-	public void PlaceLever(Lever lever)
+
+	public void PlaceInteractable(IInteractable interactable)
 	{
-		ArgumentNullException.ThrowIfNull(lever);
+		ArgumentNullException.ThrowIfNull(interactable);
 
-		if (string.IsNullOrWhiteSpace(lever.Name))
+		if (string.IsNullOrWhiteSpace(interactable.Name))
 		{
-			throw new ArgumentException("A Lever must have a name.", nameof(lever));
+			throw new ArgumentException(
+					"An interactable must have a name.",
+					nameof(interactable));
 		}
 
-		if (FindLever(lever.Name) is not null)
+		if (FindInteractable(interactable.Name) is not null)
 		{
-			throw new InvalidOperationException("This room already contains a Lever with that name.");
+			throw new InvalidOperationException(
+					"This room already contains an interactable with that name.");
 		}
 
-		_levers.Add(lever);
+		_interactables.Add(interactable);
 	}
 
-	public Lever? FindLever(string name)
+	public IInteractable? FindInteractable(string name)
 	{
-		foreach (Lever lever in _levers)
+		foreach (IInteractable interactable in _interactables)
 		{
-			if (string.Equals(lever.Name, name, StringComparison.OrdinalIgnoreCase))
+			if (string.Equals(
+					interactable.Name,
+					name,
+					StringComparison.OrdinalIgnoreCase))
 			{
-				return lever;
+				return interactable;
 			}
 		}
 

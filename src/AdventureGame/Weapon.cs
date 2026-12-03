@@ -17,48 +17,26 @@ public class Weapon : Item
 	{
 		ArgumentNullException.ThrowIfNull(player);
 
-		if (player.IsDefeated)
-		{
-			message = "A defeated player cannot use a Weapon.";
-			return false;
-		}
-
 		if (!player.Carries(this))
 		{
 			message = $"You must carry the {Name} to use it.";
 			return false;
 		}
 
-		Goblin? goblin = null;
-
-		if (target is not null)
+		if (string.IsNullOrWhiteSpace(target))
 		{
-			goblin = player.CurrentRoom.FindGoblin(target);
-
-			if (goblin is null || !goblin.IsActive)
-			{
-				message = $"There is no active Goblin named {target} here.";
-				return false;
-			}
-		}
-		else
-		{
-			foreach (Goblin current in player.CurrentRoom.Goblins)
-			{
-				if (current.IsActive)
-				{
-					goblin = current;
-					break;
-				}
-			}
-		}
-
-		if (goblin is null)
-		{
-			message = "There is no active Goblin here. Nothing happens.";
+			message = "Specify a Goblin: USE <weapon name> ON <goblin name>.";
 			return false;
 		}
 
-		return goblin.TryDefeat(player, this, out message);
+		Goblin? goblin = player.CurrentRoom.FindGoblin(target);
+
+		if (goblin is not null)
+		{
+			return goblin.TryDefeat(player, this, out message);
+		}
+
+		message = "There is no matching Goblin here. Nothing happens.";
+		return false;
 	}
 }
