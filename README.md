@@ -16,7 +16,7 @@ To confirm that the .NET SDK is installed, run:
 dotnet --version
 ```
 
-The installed SDK should report version 10.0 or later within the .NET 10 SDK feature band.
+Use a .NET 10 SDK to build and run this project.
 
 ## Get the project
 
