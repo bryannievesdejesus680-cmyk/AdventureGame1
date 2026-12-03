@@ -1,7 +1,7 @@
 Adventure Game — Requirements Traceability Matrix (RTM)
 Document: RTM
 
-Revision: 4.4 — Lesson 04 command refactoring implemented; build, automated tests (100/100), and all nine documented manual acceptance scenarios passed
+Revision: 4.5 — Lesson 05 source reviewed; inherited Lamp implementation found in cumulative baseline; command-constant alignment and full Lesson 05 acceptance verification remain open
 
 Updated: 2026-12-02
 
@@ -61,7 +61,7 @@ Lesson	Source available for this update?	Contribution represented in this RTM	Fo
 02 — Items, Take, Drop, and Inventory (v3.1.2)	Yes	AGB-FR-008–011 and AGB-RULE-001–003; Item identity, Room.Items, Player.Inventory, TAKE, DROP and persistence.	Corrective package verified on 2026-12-02: build passed; 88/88 tests passed; all five prescribed Lesson 02 manual scenarios passed, including positive transfers, DROP/travel/retake, case-insensitive multiword names, and rejected/malformed commands with unchanged room state.
 03 — State, Darkness, and the Grue (v4.4.2)	Yes	AGB-FR-005, AGB-FR-006, AGB-FR-024–025 and AGB-NFR-006; Room.IsLit, dark-room concealment, Player.ReturnDirection, syntax-before-hazard ordering, command-specific Grue narration, safe retreat, QUIT and EOF.	Lesson 03 implementation and targeted regression tests verified on 2026-12-02: dotnet build passed, 98/98 xUnit tests passed, and manual dark-room concealment, safe retreat, fatal Grue interruption, and syntax-before-hazard rejection passed.
 04 — Command Refactoring (v3.2.0)	Yes	AGB-FR-001–006, AGB-FR-008–011, AGB-FR-024–025, AGB-NFR-001–003, AGB-NFR-005–006 and AGB-RULE-001–003; ICommand contract, five gameplay command objects, interface lookup/dispatch, command-specific interruption narration, centralized Grue rule and Program-owned QUIT.	Implementation and focused regression tests added on 2026-12-02. The cumulative project passed dotnet build and dotnet test (100/100) on 2026-12-02. All nine documented Lesson 04 manual acceptance scenarios were subsequently observed and recorded in Section 9, including normal command dispatch, invalid input and movement handling, fatal Grue interruptions, safe QUIT/retreat, direct dark-room display, and debugger-confirmed interrupted TAKE state.
-05	No	Not mapped.	Add its GDD references, implementation and evidence when the lesson source is available.
+05 — Lamp (v3.4.2)	Yes	AGB-FR-005–007, AGB-FR-008–012, AGB-FR-013, AGB-RULE-001–005, AGB-NFR-002–003 and AGB-NFR-006; Lamp inheritance, guarded USE, Player inventory lookup, derived illumination, Player-aware room display, safe reactivation and dropped-Lamp light.	Cumulative source review completed on 2026-12-02. The branch already contains Lamp : Item, IsOn/Toggle/TryUse, Player.FindItem, UseCommand, Program.HasLight, ShowRoom(Player), the command-start Grue exception, and Lamp-focused regression tests. The current ICommand interface does not own USE (Program.USE is still used by UseCommand); LampTests lacks a focused multiple-active-lamps test. No fresh build/test or complete Lesson 05 manual acceptance run is recorded in this update.
 06	No	Not mapped. Lesson 07 identifies Lesson 06 v3.2.0 as its inherited baseline and describes the Iron Door.	Add the original Lesson 06 traceability details and evidence when the lesson source is available.
 07 — Levers and World-State	Yes	Lever, INTERACT, dynamic reciprocal passage, visibility and Grue integration.	Execute the lesson’s expected tests and manual scenarios; record observed outcomes.
 08 — Goblins	Yes	Goblin placement/guarding, Player health transitions, fatal encounter, darkness and Grue behavior.	Retain the existing RTM’s recorded dotnet build and dotnet test pass evidence; complete any remaining partial requirements.
@@ -100,7 +100,7 @@ These are retained as evidence already recorded in the source RTM. They are not 
 4. Run Lesson 08’s Goblin placement, first/repeated guarded movement, retreat and fatal encounter scenarios.
 5. Run Lesson 09’s Lamp, healthy/wounded Potion, Weapon defeat, unavailable target, repeat-use and Grue-precedence scenarios.
 6. Lesson 04 manual acceptance is complete on the cumulative project: build passed, automated tests passed (100/100), and all nine documented manual scenarios passed as recorded in Section 9.
-7. Obtain Lessons 05–06 and add their explicit GDD mappings without guessing.
+7. Lesson 05 source is now available and reviewed: reconcile USE constant ownership, add focused multiple-active-lamp regression coverage, then run all prescribed automated/manual checks and record observed results. Lesson 06 source remains unavailable; obtain it and add its explicit GDD mappings without guessing.
 8. Update each status only when its complete requirement scope has supporting evidence; keep PARTIAL where broader game/course requirements remain unfinished.
 8. Lesson 03 source review and verification record (2026-12-02)
 The official Lesson 03 — State, Darkness, and the Grue v4.4.2 source is now available. The cumulative Lesson 10 project already contains the Lesson 03 behavior, evolved by later lessons:
@@ -149,4 +149,30 @@ Remaining verification limitation:
 - No outstanding Lesson 04 manual acceptance scenario remains in the documented nine-scenario set. Broader unverified requirements from Lessons 07 and 09, unavailable Lessons 05–06, and partial course-level requirements remain open as recorded elsewhere in this RTM.
 The Lesson 04 acceptance scope is behavior-preserving command refactoring: five gameplay commands implement ICommand; command lookup and normal execution use interface references; command-specific Grue narration is polymorphic; Program retains centralized hazard coordination and voluntary QUIT; and Player/Room continue to own domain state and invariants.
 
-Document note: Revision 4.4 preserves the earlier lesson records, retains the cumulative build/test evidence of 100/100 passing tests, and records all nine observed Lesson 04 manual acceptance scenarios. The Lesson 04 manual acceptance review is complete within the documented scope; broader requirements and other lessons remain subject to their own verification.
+Document note: Revision 4.5 preserves the earlier lesson records, retains the cumulative build/test evidence of 100/100 passing tests and the nine observed Lesson 04 manual acceptance scenarios, and adds the Lesson 05 source review. The Lamp implementation is present in the cumulative baseline, but Lesson 05 conformance and acceptance remain open as documented in Section 10.
+
+
+10. Lesson 05 source review — Lamp v3.4.2 (2026-12-02)
+The official Lesson 05 — Lamp v3.4.2 source was reviewed against the cumulative `lesson-10` branch. The main Lamp feature is already present in the inherited project as a result of later cumulative work; the review therefore distinguishes existing implementation from Lesson 05-specific conformance and verification.
+
+Existing implementation found in the branch:
+- `Lamp : Item` inherits the existing Item identity and description through `: base(name, description)`; `IsOn` has a private setter; `Toggle(Player)` controls the switch and reports when the room falls dark.
+- `Lamp.TryUse` validates that no target is supplied and that the Player carries the same Lamp instance before toggling it. This preserves the later polymorphic `Item.TryUse` design rather than replacing it with Lesson 05's earlier one-off type check.
+- `Program.Main` places one Lamp in Gallery. `Player.FindItem` performs case-insensitive inventory lookup. `UseCommand` is registered through `ICommand` and dispatches to the selected Item's `TryUse` method.
+- `Program.HasLight(Player)` derives illumination from normal room lighting, an active carried Lamp, or an active Lamp in the current room. `Program.ShowRoom(Player)` uses that context, and GO/LOOK call the Player-aware display method.
+- The central Grue decision occurs after syntax validation and before normal command execution. Its safe exception recognizes a carried, switched-off Lamp; the actual return direction remains safe. USE does not automatically invoke LOOK.
+- Existing Lamp-focused automated tests cover inheritance/default state, case-insensitive carried-item lookup, reference identity through TAKE/DROP, carried and dropped illumination, active dropped-Lamp recovery, USE grammar/interface dispatch, safe reactivation and explicit LOOK, uncarried/absent USE precedence in darkness, and safe retreat after switch-off or active DROP.
+
+Conformance gaps and verification limits identified:
+- Lesson 05 places the USE verb constant in `ICommand`, consistent with the command-constant ownership established in Lesson 04. The current cumulative branch instead declares `Program.USE`, and `UseCommand.Verb` refers to that Program constant. This is a source-level conformance gap to reconcile without removing the later Lesson 09 polymorphic item-use behavior.
+- The current `LampTests.cs` does not contain the lesson's focused multiple-active-Lamp test. `Program.HasLight` appears to implement the required aggregate condition, but the one-light-remains/last-light-lost boundary should have an explicit regression test.
+- The RTM's previously recorded 100/100 cumulative test result remains historical evidence. No fresh build or test run was performed as part of this source review, and the complete Lesson 05 manual acceptance set has not been supplied as observed results. Expected lesson transcripts are not recorded as passes.
+
+Required next actions:
+1. Move the USE constant into `ICommand` and update `UseCommand` and tests to use `ICommand.USE`; avoid retaining duplicate verb ownership in Program.
+2. Add a focused multiple-active-Lamp test: switch on two Lamps, leave one active in the current room, switch off the other, and confirm light remains; then switch off the final active Lamp and confirm darkness feedback.
+3. Run `dotnet build` and `dotnet test` on the cumulative project. Record the observed totals and results.
+4. Execute and record all Lesson 05 manual scenarios, including ordinary/uncarried USE, lit Archive, safe reactivation with LOOK, dropped active-Lamp recovery, unsupported use, fatal uncarried/absent USE in darkness, and both safe-retreat cases.
+5. Update each affected RTM status only after the complete mapped requirement has supporting evidence. Preserve the later Lesson 09 polymorphic USE implementation and all earlier lesson behavior.
+
+Status conclusion: the Lamp feature is substantially implemented in the cumulative source, but Lesson 05 remains under review. The USE constant ownership correction, focused multiple-light test, fresh build/test evidence, and complete manual acceptance record are outstanding.
