@@ -120,10 +120,10 @@ public class DoorTests
 	{
 		ICommand command = new OpenCommand();
 
-		Assert.Equal(Program.OPEN, command.Verb);
-		Assert.False(command.HasValidArguments(new[] { Program.OPEN }, out _));
+		Assert.Equal(ICommand.OPEN, command.Verb);
+		Assert.False(command.HasValidArguments(new[] { ICommand.OPEN }, out _));
 		Assert.True(command.HasValidArguments(
-				new[] { Program.OPEN, "IRON", "DOOR" }, out _));
+				new[] { ICommand.OPEN, "IRON", "DOOR" }, out _));
 	}
 
 	[Fact]

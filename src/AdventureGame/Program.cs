@@ -7,7 +7,6 @@ public class Program
 {
 
 	public const string QUIT = "QUIT";
-	public const string OPEN = "OPEN";
 
 	public static bool HasLight(Player player)
 	{
