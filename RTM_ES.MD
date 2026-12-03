@@ -403,3 +403,103 @@ Impacto sobre el estado de los requisitos de la Lección 06:
 17. Registro de verificación de Levers y estado del mundo de la Lección 07 (2026-12-03)
 Este registro revisa la rama acumulativa lesson-10 y documenta la implementación y evidencia de verificación de la Lección 07 tal como existían antes de la refactorización de interfaz de la Lección 10 v1.8.0. Complementa las observaciones manuales históricas de la sección 11.2; no modifica esas observaciones ni afirma que se haya realizado juego manual adicional durante esta actualización del RTM. La API dedicada Room.Levers, PlaceLever y FindLever descrita a continuación es una versión histórica de la Lección 07 y está sustituida en la rama actual por Room.Interactables, PlaceInteractable y FindInteractable, como se documenta en la sección 21.
 
+
+Implementación del código fuente revisada:
+- src/AdventureGame/Lever.cs: Lever conserva su habitación de origen, habitación de destino y dirección cardinal. IsActivated se deriva de la referencia actual del vecino de la habitación de origen. TryActivate rechaza una activación repetida y, en caso contrario, delega en Room.Connect.
+- src/AdventureGame/Room.cs: las habitaciones almacenan Levers por separado de los Items que se pueden recoger, exponen una colección de Lever de solo lectura, rechazan la colocación de Lever nulas, vacías o duplicadas y permiten buscar mediante FindLever sin distinguir mayúsculas.
+- src/AdventureGame/ICommand.cs: INTERACT está declarado como verbo de ICommand.
+- src/AdventureGame/InteractCommand.cs: el comando valida que se proporcione el nombre de un objeto, busca una Lever en la habitación actual, informa cuando el objetivo no está disponible y delega la activación en la Lever seleccionada.
+- src/AdventureGame/Program.cs: el mundo acumulativo crea Storage y Workshop, coloca Lever en Storage, registra InteractCommand y muestra cada mecanismo de la habitación como inactivo o activado. La comprobación central de oscuridad ocurre antes de ejecutar el comando, conservando la prioridad del Grue para intentos INTERACT bien formados en la oscuridad.
+
+Cobertura de pruebas automatizadas presente en la rama acumulativa:
+- LeverTests.Activation_ConnectsOriginalRoomsOnceAndAllowsRoundTrip: verifica salidas inicialmente inexistentes, referencias recíprocas entre habitaciones, que el jugador no se mueva durante la activación, que la activación repetida no provoque un segundo cambio de estado y que se pueda viajar en ambas direcciones.
+- LeverTests.Lever_CanControlPassageOutsideItsPlacementRoom: verifica la búsqueda de Lever en la habitación actual y la conexión resultante entre la habitación de origen y la de destino remotas.
+- LeverTests.Room_SupportsMultipleNamedLeversWithIndependentEffects: verifica varios mecanismos con nombre, efectos independientes sobre los pasajes, protecciones contra colocaciones duplicadas/inválidas y visualización de mecanismos.
+- LeverTests.Lever_DirectActivationDoesNotRequirePlacement: verifica la activación directa de Lever y la conexión recíproca.
+- LeverTests.InteractCommand_ValidatesGrammarAndFindsLocalLever: verifica el verbo INTERACT, la sintaxis que exige el nombre de un objeto, los mensajes de objetivos no disponibles y la activación exitosa de una Lever local.
+- LeverTests.DisplayAndInventory_UseCorrectObjectCategories: verifica que Lever se muestre como mecanismo, que no sea un Item que se pueda recoger y que cambie la salida visible después de activarse.
+- GrueCommandTests.Lever_PassageAppearsOnlyAfterInteractionAndPersists: verifica que el pasaje no exista antes de interactuar, aparezca después de la activación, siga siendo transitable en ambas direcciones y que la interacción repetida informe que el pasaje ya está abierto.
+- GrueCommandTests.Interact_MalformedIsSafeButWellFormedIsFatalInDarkness: verifica que un intento INTERACT bien formado en Archive oscura sea interrumpido por el Grue antes de la búsqueda normal del objetivo, mientras que INTERACT mal formado se rechace de forma segura y permita retirarse.
+
+Evidencia de ejecución automatizada:
+- La sección 16 registra dotnet build APROBADO después de la integración de la Lección 06 y dotnet test APROBADO: 102 pruebas en total, 102 aprobadas, 0 fallidas y 0 omitidas, utilizando .NET 10.0.11 el 2026-12-03.
+- Los casos de prueba de la Lección 07 enumerados anteriormente están presentes en los archivos de pruebas acumulativas de lesson-10 revisados para esta actualización. Este RTM se basa en la ejecución ya registrada de 102/102 posterior a la integración; no se ejecutó un nuevo comando de compilación o pruebas como parte de este commit documental.
+
+Límite de la evidencia manual:
+- La sección 11.2 registra la secuencia manual observada en la que Storage inicialmente no tenía una salida NORTH, INTERACT LEVER abrió el pasaje y GO NORTH entró en Workshop.
+- La activación repetida, el recorrido recíproco de regreso y la prioridad del Grue están respaldados aquí por las pruebas automatizadas enumeradas. No se presentan como observaciones manuales nuevas.
+
+Impacto sobre el estado de los requisitos de la Lección 07:
+- AGB-FR-001 está IMPLEMENTADO—VERIFICADO: la mazmorra acumulativa tiene varias habitaciones conectadas y la prueba automatizada de recorrido de ida y vuelta con Lever, junto con la ruta acumulativa registrada, verifica el pasaje recíproco habilitado dinámicamente.
+- AGB-FR-017 está IMPLEMENTADO—VERIFICADO: la suite automatizada cubre la validación y búsqueda de INTERACT, la activación de Lever, la activación repetida, el recorrido recíproco, la visualización del mecanismo y la prioridad del Grue; la primera activación y el recorrido hacia adelante también tienen evidencia manual en la sección 11.2.
+- AGB-FR-006 permanece IMPLEMENTADO—VERIFICADO, con la regresión automatizada de INTERACT mal formado frente a INTERACT bien formado en la oscuridad de la Lección 07 añadida a la evidencia registrada.
+- AGB-RULE-003 permanece PARCIAL: la persistencia del estado de Lever/mundo durante la sesión está cubierta, pero esta evidencia no es una prueba de guardar/cargar y no establece todos los casos de persistencia del estado del mundo.
+- AGB-NFR-005 era PARCIAL en el momento de este registro de la Lección 07; su estado se actualiza en la sección 19 después de completar README.md.
+- Este registro cierra únicamente el trabajo documentado de verificación de Lever/INTERACT de la Lección 07. No cierra la Lección 08, la Lección 09 ni los requisitos más amplios restantes del curso.
+
+18. Verificación de persistencia del estado del mundo entre funcionalidades (2026-12-03)
+
+Alcance:
+- AGB-RULE-003 se evalúa como persistencia del estado implementado del mundo del juego durante una sesión de juego activa: el estado permanece cambiado después de que el jugador sale de una habitación y regresa, hasta que otra acción válida lo cambie.
+- La redacción del requisito no especifica guardar el progreso en disco ni restaurarlo después de reiniciar la aplicación. Por lo tanto, esta verificación no afirma persistencia mediante guardar/cargar ni entre procesos.
+
+Nuevas pruebas de integración en tests/AdventureGame.Tests/WorldStatePersistenceTests.cs:
+- WorldStatePersistenceTests.DefeatedGoblin_RemainsDefeatedAfterLeavingAndReturning: el jugador llega a Workshop, queda herido por el Goblin activo al intentar cruzar la salida protegida, se recupera con Potion y derrota al Goblin con Weapon. Después sale de Workshop, regresa y confirma que el Goblin ya no está activo y que el pasaje protegido sigue siendo transitable.
+- WorldStatePersistenceTests.OpenedTreasureChest_RemainsOpenAndTreasureRemainsAvailableAfterReturning: el jugador abre Treasure Chest con Chest Key, sale de Inner Hall, regresa, confirma que Treasure permanece en la habitación y que Chest sigue abierto, verifica que un segundo OPEN informa que ya está abierto y recoge Treasure para alcanzar Victory.
+
+Cobertura existente relacionada:
+- La transferencia de Items y la persistencia entre habitación/inventario están cubiertas por las pruebas TAKE/DROP de la Lección 02 y la evidencia manual de dejar/desplazarse/recoger nuevamente.
+- Las interacciones de Lamp, Door, Lever, salud de Player/Potion y Grue están cubiertas por las pruebas y evidencias acumulativas de las secciones 11, 14, 16 y 17.
+- Las dos nuevas pruebas de integración amplían esta cobertura a través de transiciones entre habitaciones para la derrota del Goblin y el estado de Treasure Chest.
+
+Evidencia de verificación automatizada suministrada por el usuario el 2026-12-03 desde C:\Users\Bryan\AdventureGame1, .NET 10.0.11:
+- dotnet build: APROBADO. AdventureGame y AdventureGame.Tests se compilaron correctamente.
+- dotnet test: APROBADO. Resumen xUnit: 104 pruebas en total, 104 aprobadas, 0 fallidas y 0 omitidas.
+- El total de pruebas aumentó de 102 a 104 después de añadir las dos pruebas de integración. La salida suministrada por el usuario confirma que la suite acumulativa se aprobó; no se afirma que se haya realizado una ejecución manual de estos dos escenarios.
+
+Impacto sobre el estado de los requisitos:
+- AGB-RULE-003 se actualiza de PARCIAL a IMPLEMENTADO—VERIFICADO para el alcance de persistencia durante la sesión indicado anteriormente.
+- En el momento de este registro de la sección 18, AGB-FR-020 permanecía IMPLEMENTADO—SIN VERIFICAR porque todavía no se había registrado el segundo intento fatal contra una salida protegida cuando el jugador ya estaba Wounded. La sección 20 añade la revisión posterior de las pruebas del Goblin y actualiza el estado actual a IMPLEMENTADO—VERIFICADO.
+- AGB-NFR-005 se actualiza en la sección 19 después de completar README.md con instrucciones de configuración, restauración, compilación, pruebas y ejecución.
+
+19. Instrucciones de ejecución de README.md y verificación de AGB-NFR-005 (2026-12-03)
+
+Actualización de la documentación:
+- Se sustituyó el README anterior, que solo contenía título y autor, por una guía del proyecto.
+- Se documentó el requisito del SDK .NET 10 y Git.
+- Se añadieron instrucciones para clonar la rama lesson-10 y actualizar una copia local existente.
+- Se añadieron comandos para restaurar dependencias (dotnet restore), compilar la solución (dotnet build), ejecutar toda la suite xUnit (dotnet test), ejecutar directamente el proyecto de pruebas e iniciar el juego (dotnet run --project src/AdventureGame).
+- Se documentaron los comandos de juego disponibles y sus funciones básicas.
+- Se añadió la estructura de directorios del repositorio y las descripciones de los archivos fuente, pruebas y RTM.
+
+Evidencia de verificación:
+- En el momento en que se creó esta entrada de la sección 19, la última ejecución registrada era la verificación 104/104 de la sección 18. Ese resultado es histórico y queda sustituido como evidencia más reciente por la confirmación del usuario de compilación/pruebas posterior a la sincronización registrada en la sección 23.
+- La actualización de README fue solo documental; no cambiaron archivos de código de la aplicación ni archivos de pruebas. El éxito posterior de compilación/pruebas está registrado por separado en la sección 23.
+- El contenido de README se recuperó de la rama lesson-10 actualizada y se confirmó que contenía las secciones de configuración, restauración, compilación, pruebas, ejecución y referencia de comandos.
+
+Impacto sobre el estado de los requisitos:
+- AGB-NFR-005 se actualiza de PARCIAL a IMPLEMENTADO—VERIFICADO. El proyecto tiene evidencia registrada de compilación/pruebas exitosas y README.md proporciona instrucciones de ejecución.
+- Este estado verifica la documentación y el estado de compilación/pruebas del código fuente registrado; no certifica requisitos fuera de AGB-NFR-005.
+
+20. Revisión del código fuente de Goblin de la Lección 08 y reconciliación de verificación (2026-12-03)
+
+Alcance:
+- Revisar los requisitos de la Lección 08 — Goblins v3.8.0 en comparación con la rama acumulativa lesson-10.
+- La rama lesson-10 actual contiene el commit 1bb1fe0df301e93763b4e9fb1efffacbb3125899 (2026-12-02), titulado “Lesson 08: Implemented and Verified.” La comparación de ramas confirma que este commit está incluido en el historial de la rama actual; no se necesita una segunda integración del código fuente.
+
+Revisión del código fuente:
+- PlayerHealth.cs define los estados mutuamente excluyentes Healthy, Wounded y Defeated. Player.Health tiene un setter privado, IsDefeated se deriva de Health y ReceiveGoblinAttack controla las transiciones Healthy → Wounded → Defeated.
+- Goblin.cs almacena su dirección protegida y estado activo sin tener una referencia a Room. TryBlockPassage comprueba que ese mismo Goblin esté registrado en la Room actual de Player; TryDefeat desactiva el Goblin registrado cuando Player utiliza un Weapon que lleva consigo.
+- Room.cs es dueña de la colección de Goblin de solo lectura y proporciona PlaceGoblin, FindGoblin y FindGuard. La colocación valida el Goblin, su nombre, la salida existente y los guardias duplicados.
+- Program.cs conecta Workshop EAST con Inner Hall, registra el Goblin de Workshop, muestra criaturas solo cuando la habitación es visible y termina el bucle del juego después de un resultado fatal.
+- Player.TryMove comprueba la salida existente y Door antes de consultar al guardia Goblin; la comprobación del guardia ocurre antes de cambiar CurrentRoom o ReturnDirection. GoCommand suprime el mensaje normal de permanencia en la habitación cuando ocurre un encuentro fatal.
+- El Grue sigue siendo un peligro de oscuridad separado que se aplica al comienzo del comando; no fue reemplazado por la lógica de encuentros con Goblin.
+
+Cobertura de pruebas automatizadas presente en la rama acumulativa:
+- GoblinTests.Defeat_TransitionsDirectlyToTerminalHealth (dos casos theory).
+- GoblinTests.GuardedMovement_WoundsThenDefeatsWithoutMoving verifica que el primer ataque hiera a Player y que el intento protegido repetido lo derrote sin cambiar CurrentRoom ni ReturnDirection.
+- GoblinTests.WoundedPlayer_CanLeaveThroughUnguardedExit verifica que un Player Wounded pueda retirarse por una salida sin guardia.
+- GoblinTests.Placement_RejectsMissingExitAndDuplicateGuard y GoblinTests.Placement_AllowsDifferentGuardsOnDistinctExits verifican la validación de colocación, los guardias distintos y la colección de solo lectura.
+- GoblinTests.UnplacedGoblin_CannotAttackUntilRegistered verifica los casos de Goblin no colocado, remoto y sin guardia.
+- GoblinTests.UnlitRoom_ConcealsRegisteredGoblinFromPlayerDisplay verifica que un Goblin permanezca oculto en una habitación sin iluminación.
+
