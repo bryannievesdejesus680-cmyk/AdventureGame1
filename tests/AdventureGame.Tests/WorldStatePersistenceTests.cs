@@ -27,16 +27,18 @@ public class WorldStatePersistenceTests
 
 		int firstEntry = output.IndexOf(
 				"You move EAST to Inner Hall.", StringComparison.Ordinal);
+		Assert.True(firstEntry >= 0);
+
 		int firstReturn = output.IndexOf(
 				"You move WEST to Workshop.", firstEntry, StringComparison.Ordinal);
+		Assert.True(firstReturn > firstEntry);
+
 		int secondEntry = output.IndexOf(
 				"You move EAST to Inner Hall.", firstReturn, StringComparison.Ordinal);
+		Assert.True(secondEntry > firstReturn);
+
 		int secondReturn = output.IndexOf(
 				"You move WEST to Workshop.", secondEntry, StringComparison.Ordinal);
-
-		Assert.True(firstEntry >= 0);
-		Assert.True(firstReturn > firstEntry);
-		Assert.True(secondEntry > firstReturn);
 		Assert.True(secondReturn > secondEntry);
 
 		string outputAfterReturningToWorkshop = output[secondReturn..];
@@ -60,31 +62,37 @@ public class WorldStatePersistenceTests
 		int opened = output.IndexOf(
 				"You unlock and open the Treasure Chest.",
 				StringComparison.Ordinal);
+		Assert.True(opened >= 0);
+
 		int leftInnerHall = output.IndexOf(
 				"You move WEST to Workshop.", opened, StringComparison.Ordinal);
+		Assert.True(leftInnerHall > opened);
+
 		int returnedToInnerHall = output.IndexOf(
 				"You move EAST to Inner Hall.", leftInnerHall, StringComparison.Ordinal);
+		Assert.True(returnedToInnerHall > leftInnerHall);
+
 		int treasureVisible = output.IndexOf(
 				"Items: Treasure", returnedToInnerHall, StringComparison.Ordinal);
+		Assert.True(treasureVisible > returnedToInnerHall);
+
 		int chestStillOpen = output.IndexOf(
 				"Container: Treasure Chest (open)",
 				treasureVisible, StringComparison.Ordinal);
+		Assert.True(chestStillOpen > treasureVisible);
+
 		int alreadyOpen = output.IndexOf(
 				"The Treasure Chest is already open.",
 				returnedToInnerHall, StringComparison.Ordinal);
+		Assert.True(alreadyOpen > chestStillOpen);
+
 		int treasureTaken = output.IndexOf(
 				"You take the Treasure.", alreadyOpen, StringComparison.Ordinal);
+		Assert.True(treasureTaken > alreadyOpen);
+
 		int victory = output.IndexOf(
 				"You recovered the Treasure. Victory!",
 				treasureTaken, StringComparison.Ordinal);
-
-		Assert.True(opened >= 0);
-		Assert.True(leftInnerHall > opened);
-		Assert.True(returnedToInnerHall > leftInnerHall);
-		Assert.True(treasureVisible > returnedToInnerHall);
-		Assert.True(chestStillOpen > treasureVisible);
-		Assert.True(alreadyOpen > chestStillOpen);
-		Assert.True(treasureTaken > alreadyOpen);
 		Assert.True(victory > treasureTaken);
 
 		Assert.Equal(
