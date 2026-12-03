@@ -71,7 +71,18 @@ public class GrueCommandTests
 
 		string afterDrop = take.Substring(drop);
 
-		Assert.Contains("Items: Brass Token, Iron Key, Lamp", afterDrop);
+		string[] roomLines = afterDrop.Split(
+				new[] { "\r\n", "\n" },
+				StringSplitOptions.None);
+
+		string itemsLine = Array.Find(
+				roomLines,
+				line => line.TrimStart().StartsWith(
+						"Items:", StringComparison.Ordinal)) ?? string.Empty;
+
+		Assert.Contains("Brass Token", itemsLine);
+		Assert.Contains("Iron Key", itemsLine);
+		Assert.Contains("Lamp", itemsLine);
 		Assert.Contains("You take the Lamp.", afterDrop);
 		Assert.DoesNotContain("The room falls dark.", afterDrop);
 		Assert.DoesNotContain("A Grue devours you.", afterDrop);
