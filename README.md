@@ -1,22 +1,17 @@
 # AdventureGame
 
-AdventureGame es un videojuego de aventura que se ejecuta en la consola y está desarrollado en C# con .NET 10. Explora la mazmorra, recoge y utiliza objetos, supera obstáculos, derrota al Goblin y recupera el Tesoro.
-
+AdventureGame es un videojuego de aventura desarrollado en C# con .NET 10. Explora la mazmorra, recoge y utiliza objetos, supera obstáculos, derrota al Goblin y recupera el Tesoro.
 **Autor:** Bryan Nieves De Jesus  
 **Curso:** COMP2400 — Adventure Game
-
 ## Requisitos
 
 - .NET 10 SDK
 - Git (para clonar el repositorio)
 
 Para comprobar que el SDK de .NET está instalado, ejecuta:
-
 ```bash
 dotnet --version
 ```
-
-Se requiere el SDK de .NET 10 para compilar y ejecutar este proyecto.
 
 ## Obtener el proyecto
 
@@ -26,14 +21,6 @@ Clona la rama `lesson-10` y entra en la carpeta del proyecto:
 git clone -b lesson-10 https://github.com/bryannievesdejesus680-cmyk/AdventureGame1.git
 cd AdventureGame1
 ```
-
-Si ya clonaste el repositorio, actualiza tu rama local `lesson-10`:
-
-```bash
-git switch lesson-10
-git pull --ff-only origin lesson-10
-```
-
 ## Restaurar las dependencias
 
 Desde la carpeta principal del repositorio, ejecuta:
