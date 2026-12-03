@@ -7,6 +7,7 @@ public interface ICommand
 	public const string TAKE = "TAKE";
 	public const string DROP = "DROP";
 	public const string INVENTORY = "INVENTORY";
+	public const string USE = "USE";
 	public const string INTERACT = "INTERACT";
 
 	string Verb { get; }

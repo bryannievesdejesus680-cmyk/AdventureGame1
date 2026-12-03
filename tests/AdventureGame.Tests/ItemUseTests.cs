@@ -33,13 +33,29 @@ public class ItemUseTests
 
 		Assert.False(selected.TryUse(player, null, out string message));
 		Assert.Contains("cannot use", message);
+		Assert.True(player.Carries(coin));
+		Assert.Contains(coin, player.Inventory);
 	}
 
 	[Fact]
-	public void Lamp_VirtualUseRejectsUncarriedLampAndPreservesOtherLight()
+	public void Lamp_UncarriedUseIsRejectedWithoutChangingLampState()
 	{
 		Room archive = new Room("Archive", "A dark archive.", false);
+		Lamp lamp = new Lamp("Lamp", "An oil lamp.");
+		archive.PlaceItem(lamp);
 
+		Player player = new Player(archive);
+
+		Assert.False(lamp.TryUse(player, null, out string message));
+		Assert.Contains("must carry", message);
+		Assert.False(lamp.IsOn);
+		Assert.Contains(lamp, archive.Items);
+	}
+
+	[Fact]
+	public void Lamp_MultipleActiveLampsKeepRoomLitUntilLastLampIsOff()
+	{
+		Room archive = new Room("Archive", "A dark archive.", false);
 		Lamp lamp = new Lamp("Lamp", "An oil lamp.");
 		Lamp spare = new Lamp("Spare Lamp", "Another oil lamp.");
 
@@ -47,25 +63,25 @@ public class ItemUseTests
 		archive.PlaceItem(spare);
 
 		Player player = new Player(archive);
-		Item selected = lamp;
-
-		Assert.False(selected.TryUse(player, null, out _));
-		Assert.False(lamp.IsOn);
 
 		Assert.True(player.TryTake("Lamp", out _));
 		Assert.True(player.TryTake("Spare Lamp", out _));
 
-		Assert.True(selected.TryUse(player, null, out _));
+		Assert.True(lamp.TryUse(player, null, out _));
 		Assert.True(spare.TryUse(player, null, out _));
-
-		Assert.True(selected.TryUse(player, null, out string message));
-
-		Assert.DoesNotContain("The room falls dark.", message);
+		Assert.True(lamp.IsOn);
+		Assert.True(spare.IsOn);
 		Assert.True(Program.HasLight(player));
 
-		Assert.True(spare.TryUse(player, null, out message));
+		Assert.True(lamp.TryUse(player, null, out string firstOff));
+		Assert.DoesNotContain("The room falls dark.", firstOff);
+		Assert.False(lamp.IsOn);
+		Assert.True(spare.IsOn);
+		Assert.True(Program.HasLight(player));
 
-		Assert.Contains("The room falls dark.", message);
+		Assert.True(spare.TryUse(player, null, out string lastOff));
+		Assert.Contains("The room falls dark.", lastOff);
+		Assert.False(spare.IsOn);
 		Assert.False(Program.HasLight(player));
 	}
 

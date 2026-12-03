@@ -1,7 +1,7 @@
 Adventure Game — Requirements Traceability Matrix (RTM)
 Document: RTM
 
-Revision: 4.9 — Dropped-Lamp regression passes; latest cumulative build and automated test run succeeded (100/100)
+Revision: 5.0 — Lesson 05 USE ownership aligned with ICommand; Lamp/Grue regression coverage expanded; fresh verification pending
 
 Updated: 2026-12-02
 
@@ -62,7 +62,7 @@ Lesson	Source available for this update?	Contribution represented in this RTM	Fo
 02 — Items, Take, Drop, and Inventory (v3.1.2)	Yes	AGB-FR-008–011 and AGB-RULE-001–003; Item identity, Room.Items, Player.Inventory, TAKE, DROP and persistence.	Corrective package verified on 2026-12-02: build passed; 88/88 tests passed; all five prescribed Lesson 02 manual scenarios passed, including positive transfers, DROP/travel/retake, case-insensitive multiword names, and rejected/malformed commands with unchanged room state.
 03 — State, Darkness, and the Grue (v4.4.2)	Yes	AGB-FR-005, AGB-FR-006, AGB-FR-024–025 and AGB-NFR-006; Room.IsLit, dark-room concealment, Player.ReturnDirection, syntax-before-hazard ordering, command-specific Grue narration, safe retreat, QUIT and EOF.	Lesson 03 implementation and targeted regression tests verified on 2026-12-02: dotnet build passed, 98/98 xUnit tests passed, and manual dark-room concealment, safe retreat, fatal Grue interruption, and syntax-before-hazard rejection passed.
 04 — Command Refactoring (v3.2.0)	Yes	AGB-FR-001–006, AGB-FR-008–011, AGB-FR-024–025, AGB-NFR-001–003, AGB-NFR-005–006 and AGB-RULE-001–003; ICommand contract, five gameplay command objects, interface lookup/dispatch, command-specific interruption narration, centralized Grue rule and Program-owned QUIT.	Implementation and focused regression tests added on 2026-12-02. The cumulative project passed dotnet build and dotnet test (100/100) on 2026-12-02. All nine documented Lesson 04 manual acceptance scenarios were subsequently observed and recorded in Section 9, including normal command dispatch, invalid input and movement handling, fatal Grue interruptions, safe QUIT/retreat, direct dark-room display, and debugger-confirmed interrupted TAKE state.
-05 — Lamp (v3.4.2)	Yes	AGB-FR-005–007, AGB-FR-008–012, AGB-FR-013, AGB-RULE-001–005, AGB-NFR-002–003 and AGB-NFR-006; Lamp inheritance, guarded USE, Player inventory lookup, derived illumination, Player-aware room display, safe reactivation and dropped-Lamp light.	Cumulative source review completed on 2026-12-02. Manual Lamp scenarios observed: carried-Lamp toggle, Archive illumination, active dropped-Lamp illumination/recovery, switch-off and safe retreat from dark Archive (Section 11). The later full automated run passed 100/100 tests (Section 12). Remaining: reconcile USE constant ownership (Program.USE versus ICommand), add the focused multiple-active-Lamp regression, and complete the remaining Lesson 05 edge cases; the general green suite does not by itself close those specific checks.
+05 — Lamp (v3.4.2)	Yes	AGB-FR-005–007, AGB-FR-008–012, AGB-FR-013, AGB-RULE-001–005, AGB-NFR-002–003 and AGB-NFR-006; Lamp inheritance, guarded USE, Player inventory lookup, derived illumination, Player-aware room display, safe reactivation and dropped-Lamp light.	The `USE` verb constant is now owned by `ICommand`; `Program.USE` was removed and `UseCommand` plus interface-dispatch tests now reference `ICommand.USE`. Existing uncarried/absent-target darkness, malformed USE, unsupported Item fallback and Lamp reactivation/retreat coverage was reviewed. The combined Lamp test was split into explicit uncarried-Lamp and multiple-active-Lamp tests, and a carried unsupported-Item/Grue-precedence regression was added. These follow-up changes are committed but await a fresh build/test run; manual Lesson 05 acceptance evidence remains incomplete.
 06	No	Not mapped. Lesson 07 identifies Lesson 06 v3.2.0 as its inherited baseline and describes the Iron Door.	Add the original Lesson 06 traceability details and evidence when the lesson source is available.
 07 — Levers and World-State	Yes	Lever, INTERACT, dynamic reciprocal passage, visibility and Grue integration.	Manual first activation and passage traversal passed: Storage had no NORTH exit until INTERACT LEVER; afterward GO NORTH entered Workshop (Section 11). Repeated-interaction idempotence, reciprocal return traversal and Grue-precedence scenarios remain to be checked.
 08 — Goblins	Yes	Goblin placement/guarding, Player health transitions, fatal encounter, darkness and Grue behavior.	Manual run confirmed an active Goblin blocks the guarded exit and wounds a Healthy player; Weapon defeats it, and a separate full route traverses into Inner Hall afterward (Section 11). Already-Wounded fatality and registered/unplaced/remote/unguarded placement cases remain pending.
@@ -98,7 +98,7 @@ These are retained as evidence already recorded in the source RTM. They are not 
 1. Lesson 02 manual verification is complete: all five prescribed scenarios passed on 2026-12-02.
 2. Lesson 03 verification is complete: dotnet build passed; dotnet test passed (98/98); manual dark-room concealment, safe GO SOUTH retreat, fatal LOOK/Grue encounter, and LOOK EXTRA syntax rejection passed on 2026-12-02.
 3. Lesson 04 manual acceptance is complete on the cumulative project: build passed, automated tests passed (100/100), and all nine documented manual scenarios passed as recorded in Section 9.
-4. Lesson 05 remains open for source conformance and edge coverage: reconcile USE constant ownership with ICommand, add the multiple-active-Lamp regression, and run the remaining Lesson 05 scenarios (uncarried/absent USE in darkness, unsupported use, and complete safe-retreat/Grue-precedence coverage). The manual Lamp observations already completed are recorded in Section 11.
+4. Lesson 05 source correction and regression-test additions are committed: `ICommand.USE` owns the verb; the multiple-active-Lamp boundary has a dedicated test; unsupported Item fallback is checked for inventory preservation; and a carried unsupported Item in darkness is checked for Grue precedence. Existing tests also cover uncarried/absent targets in darkness, malformed USE and safe Lamp reactivation/retreat. Run `dotnet build` and the full `dotnet test` suite on the current commit, then record the observed result and complete any remaining manual acceptance cases.
 5. Lesson 06 source remains unavailable; obtain it and add its explicit GDD mappings without guessing.
 6. Lesson 07: test repeated INTERACT behavior, reciprocal traversal back through the Lever-enabled passage, and Grue-precedence cases; first activation and forward traversal are already manually verified in Section 11.
 7. Lesson 08: test the fatal second guarded attempt when the player is already Wounded, plus registered, unplaced, remote and unguarded Goblin cases; the first-hit Wounded transition and post-defeat traversal are manually observed in Section 11.
@@ -167,18 +167,18 @@ Existing implementation found in the branch:
 - Existing Lamp-focused automated tests cover inheritance/default state, case-insensitive carried-item lookup, reference identity through TAKE/DROP, carried and dropped illumination, active dropped-Lamp recovery, USE grammar/interface dispatch, safe reactivation and explicit LOOK, uncarried/absent USE precedence in darkness, and safe retreat after switch-off or active DROP.
 
 Conformance gaps and verification limits identified:
-- Lesson 05 places the USE verb constant in `ICommand`, consistent with the command-constant ownership established in Lesson 04. The current cumulative branch instead declares `Program.USE`, and `UseCommand.Verb` refers to that Program constant. This is a source-level conformance gap to reconcile without removing the later Lesson 09 polymorphic item-use behavior.
-- The current `LampTests.cs` does not contain the lesson's focused multiple-active-Lamp test. `Program.HasLight` appears to implement the required aggregate condition, but the one-light-remains/last-light-lost boundary should have an explicit regression test.
-- At the time of this source review, the previously recorded 100/100 result was historical and no fresh build/test was performed as part of the review itself. A later user-supplied run passed `dotnet build` and all 100 tests (Section 12). The complete Lesson 05 manual acceptance set has not been supplied as observed results; expected lesson transcripts are not recorded as passes.
+- At the time of this original review, the cumulative branch declared `Program.USE`. The follow-up implementation recorded in Section 13 moves ownership to `ICommand.USE`, removes `Program.USE`, and updates `UseCommand` and its interface-dispatch tests.
+- At the time of this original review, `LampTests.cs` did not contain a separately named multiple-active-Lamp boundary test. Section 13 records the follow-up split into explicit uncarried-Lamp and multiple-active-Lamp tests.
+- At the time of this original review, the earlier 100/100 cumulative result was historical and no fresh build/test was performed during the review. A later 100/100 run is recorded in Section 12. The Section 13 follow-up code/test changes post-date that run and require a new build/test execution. The complete Lesson 05 manual acceptance set has not been supplied as observed results.
 
-Required next actions:
-1. Move the USE constant into `ICommand` and update `UseCommand` and tests to use `ICommand.USE`; avoid retaining duplicate verb ownership in Program.
-2. Add a focused multiple-active-Lamp test: switch on two Lamps, leave one active in the current room, switch off the other, and confirm light remains; then switch off the final active Lamp and confirm darkness feedback.
-3. COMPLETED after this source review: the cumulative project passed `dotnet build` and `dotnet test` (100/100; Section 12).
-4. Record the Lamp scenarios already observed in Section 11 (toggle, carried illumination, active dropped-Lamp illumination/recovery, switch-off and safe retreat). Complete the remaining Lesson 05 cases: uncarried/absent USE in darkness, unsupported Item use, the multiple-active-Lamp boundary, and any required Grue-precedence cases.
-5. Update each affected RTM status only after the complete mapped requirement has supporting evidence. Preserve the later Lesson 09 polymorphic USE implementation and all earlier lesson behavior.
+Required next actions (updated by follow-up Section 13):
+1. COMPLETED: move `USE` into `ICommand`, remove `Program.USE`, and update `UseCommand` plus interface-dispatch tests.
+2. COMPLETED: provide separately named tests for uncarried-Lamp rejection and the multiple-active-Lamp illumination boundary.
+3. COMPLETED: strengthen unsupported Item fallback coverage to confirm the Item remains carried, and add a Grue-precedence test for a carried unsupported Item in darkness. Existing tests also cover absent/uncarried targets and malformed USE in darkness.
+4. PENDING: run `dotnet build` and the full `dotnet test` suite on the current Section 13 commit; record the actual totals.
+5. PENDING: complete and record any remaining Lesson 05 manual acceptance scenarios from the official lesson source. Expected outputs are not treated as observed passes.
 
-Status conclusion: the core Lamp behavior is manually verified for toggling, carried illumination, active dropped-Lamp illumination/recovery and safe retreat (Section 11), and the latest full automated suite passes (Section 12). Lesson 05 remains under review because USE constant ownership, the focused multiple-active-Lamp regression, and remaining edge cases are still outstanding.
+Status conclusion: the core Lamp behavior is manually verified for toggling, carried illumination, active dropped-Lamp illumination/recovery and safe retreat (Section 11). The `USE` constant ownership and focused multiple-active-Lamp test have been addressed in Section 13. Lesson 05 remains open until the new changes pass a fresh build/test run and the remaining manual acceptance cases are observed.
 
 
 11. Lesson 07–09 manual gameplay verification record (2026-12-02)
@@ -226,7 +226,7 @@ Status impact from this manual record:
 - AGB-NFR-001–004 and AGB-RULE-003–004 remain PARTIAL because the manual evidence covers representative console feedback, state changes and the victory path, not the complete course-level scope.
 
 
-12. Latest build and automated test run (2026-12-02)
+12. Last confirmed build and automated test run before the Lesson 05 follow-up (2026-12-02)
 Verification evidence supplied by the user from the cumulative project root `C:\Users\Bryan\AdventureGame1`, Windows 10, .NET 10.0.11.
 
 Build:
@@ -252,3 +252,23 @@ Impact and remaining verification:
 - The 99/100 result is superseded by this latest 100/100 run, but remains recorded as historical evidence of the assertion issue and its correction.
 - Lesson 05 is not fully closed: reconcile the `USE` constant ownership (`Program.USE` versus `ICommand`), add the focused multiple-active-Lamp boundary test, and complete the remaining uncarried/absent USE, unsupported-item and Grue-precedence scenarios.
 - Other outstanding checks remain as listed in Section 7, including repeated Lever interaction and reciprocal traversal, the already-Wounded Goblin fatal transition, and broader Goblin placement/behavior cases.
+
+13. Lesson 05 follow-up implementation and pending verification
+The following changes were applied to the cumulative `lesson-10` branch after the 100/100 run in Section 12. They are source and test changes only; no fresh build or test result is claimed here.
+
+Source conformance:
+- `ICommand` now declares `public const string USE = "USE";`, matching the shared command-verb ownership pattern established by Lesson 04.
+- The duplicate `Program.USE` constant was removed. `Program` continues to resolve `USE` through its existing static import of `ICommand`.
+- `UseCommand.Verb` now returns `ICommand.USE`; `LampTests.UseCommand_ImplementsTheInheritedInterface` now validates syntax and dispatch using `ICommand.USE`.
+- The later polymorphic `Item.TryUse` / `Lamp.TryUse` / `Potion.TryUse` / `Weapon.TryUse` design remains intact.
+
+Regression coverage:
+- The previously combined Lamp test was split into `Lamp_UncarriedUseIsRejectedWithoutChangingLampState` and `Lamp_MultipleActiveLampsKeepRoomLitUntilLastLampIsOff`. The latter switches on two carried Lamps, switches one off while confirming the room remains lit, then switches off the final Lamp and confirms the room becomes dark.
+- The ordinary Item fallback test now also confirms that an unsupported carried Item remains in the Player inventory after `TryUse` rejects it.
+- A new console-level Grue test carries an ordinary Item into Archive, switches off the carried Lamp, and attempts to USE the ordinary Item in darkness. It asserts that the Grue interrupts the command before the normal unsupported-Item fallback is printed.
+- Existing tests continue to cover uncarried and absent USE targets in darkness, malformed USE without a target (which remains safe and permits retreat), safe Lamp reactivation, and safe retreat after switch-off or active DROP.
+
+Verification status:
+- These source/test changes are committed on `lesson-10`, but remain UNVERIFIED until the user runs `dotnet build` and the complete `dotnet test` suite against this commit.
+- Section 12's 100/100 result predates these follow-up changes and is historical evidence only for the earlier commit; it must not be reported as verification of the Section 13 code/test changes.
+- After the fresh automated run, record the actual test total and result. Then complete any remaining Lesson 05 manual acceptance cases and update requirement statuses only where the full mapped scope is supported.

@@ -132,6 +132,22 @@ public class GrueCommandTests
 	}
 
 	[Fact]
+	public void Use_CarriedUnsupportedItemInDarknessIsInterruptedBeforeFallback()
+	{
+		string output = Play(
+				"GO EAST", "TAKE OLD COIN", "TAKE LAMP", "USE LAMP",
+				"GO NORTH", "USE LAMP", "USE OLD COIN", "QUIT");
+
+		Assert.Contains("The Lamp is now off. The room falls dark.", output);
+		Assert.Contains(
+				"A heavy movement in the darkness interrupts your thoughts.",
+				output);
+		Assert.Contains("A Grue devours you. You have been defeated.", output);
+		Assert.DoesNotContain("You cannot use the Old Coin.", output);
+		Assert.DoesNotContain("You leave the dungeon.", output);
+	}
+
+	[Fact]
 	public void Lamp_SafeRetreatAfterSwitchOffInArchive()
 	{
 		string output = Play(
