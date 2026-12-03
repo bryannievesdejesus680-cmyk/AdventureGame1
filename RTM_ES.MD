@@ -302,3 +302,104 @@ Conformidad del código fuente y cobertura de regresión:
 - ItemUseTests.Lamp_MultipleActiveLampsKeepRoomLitUntilLastLampIsOff verifica que apagar una de dos Lamps activas no oscurezca la habitación, mientras que apagar la última Lamp activa sí lo hace.
 - ItemUseTests.Lamp_UncarriedUseIsRejectedWithoutChangingLampState verifica el rechazo de una Lamp que el jugador no lleva sin cambiar su estado.
 
+
+- GrueCommandTests.Use_CarriedUnsupportedItemInDarknessIsInterruptedBeforeFallback verifica que un intento USE bien formado con un Item no compatible que lleva el jugador en la oscuridad sea interrumpido por el Grue antes de mostrar la respuesta alternativa normal.
+- GrueCommandTests.Use_UncarriedOrAbsentTargetInDarknessIsFatalButMissingArgumentIsNot cubre los objetivos que el jugador no lleva o que no existen y que provocan derrota en la oscuridad, así como el rechazo seguro de un argumento USE faltante.
+
+Verificación automatizada (resultado de consola suministrado por el usuario, 2026-12-03; Windows, .NET 10.0.11):
+- Comando: dotnet build.
+- Resultado: APROBADO. Tanto AdventureGame como AdventureGame.Tests se compilaron correctamente para net10.0.
+- Comando: dotnet test.
+- Adaptador xUnit VSTest: 3.1.4.
+- Resultado: APROBADO. Resumen: 102 pruebas en total, 102 aprobadas, 0 fallidas y 0 omitidas; duración 2.0 s. La ejecución de pruebas también volvió a compilar correctamente los proyectos.
+- Este resultado de 102/102 sustituye el resultado histórico de 100/100 de la sección 12 para la implementación de seguimiento actual de la Lección 05.
+
+Comprobaciones manuales de aceptación observadas el 2026-12-03:
+1. Item no compatible que lleva el jugador en una habitación iluminada — APROBADO. En Gallery, el jugador recogió Old Coin y escribió USE OLD COIN. El juego imprimió You cannot use the Old Coin; INVENTORY todavía mostró Old Coin y QUIT salió normalmente.
+2. Lamp que el jugador no lleva en una habitación iluminada — APROBADO. En Gallery, USE LAMP imprimió You are not carrying LAMP. LOOK siguió mostrando Lamp entre los objetos de la habitación Gallery, INVENTORY permaneció vacío y QUIT salió normalmente.
+3. Item no compatible que lleva el jugador en la oscuridad — APROBADO. El jugador recogió Old Coin en Gallery, entró en Archive oscura y escribió USE OLD COIN. El juego imprimió A heavy movement in the darkness interrupts your thoughts seguido de A Grue devours you. You have been defeated. No apareció la respuesta alternativa normal You cannot use the Old Coin.
+4. Argumento USE faltante en la oscuridad — APROBADO. En Archive oscura, USE imprimió el mensaje de sintaxis real: Use USE <object> [ON <target>]. El Grue no atacó; el GO SOUTH posterior permitió que el jugador regresara de forma segura a Gallery. Se registra este mensaje exacto observado; difiere de la redacción que se había anticipado inicialmente, Use USE followed by an item name.
+
+Estado del seguimiento de la Lección 05:
+- El cambio de propiedad de la constante USE compartida está implementado y verificado.
+- El límite de iluminación con varias Lamps activas y el rechazo de una Lamp que el jugador no lleva están cubiertos por pruebas automatizadas aprobadas.
+- La respuesta alternativa para Item no compatible que lleva el jugador, la conservación del inventario, los objetivos USE que el jugador no lleva o que no existen en la oscuridad, la prioridad del Grue para un Item no compatible que lleva el jugador, el rechazo de USE mal formado y la retirada segura están cubiertos por pruebas automatizadas y/o por las cuatro comprobaciones manuales de aceptación anteriores.
+- Las cuatro comprobaciones manuales específicas de aceptación enumeradas arriba son APROBADOS observados. Junto con las observaciones anteriores de alternancia de Lamp, iluminación mediante una Lamp que se lleva o se deja en una habitación, recuperación y retirada segura de la sección 11, el conjunto de verificación de seguimiento de la Lección 05 está completo.
+- AGB-FR-006, AGB-FR-007, AGB-FR-012, AGB-FR-024, AGB-NFR-006 y AGB-RULE-005 conservan el estado IMPLEMENTADO—VERIFICADO con la evidencia actualizada registrada arriba.
+- AGB-RULE-004 permanece PARCIAL: se verificaron las rutas específicas de Item no compatible, objeto que el jugador no lleva y USE mal formado, pero la regla más amplia incluye otras acciones y combinaciones de objetivos no compatibles.
+- AGB-NFR-005 permanece PARCIAL a pesar de la compilación y las pruebas exitosas, porque README.md todavía carece de instrucciones claras de configuración, compilación, pruebas y ejecución.
+- Esto cierra el trabajo de verificación de seguimiento de la Lección 05 registrado en las secciones 10 y 13; no cierra todo el RTM del curso. Los elementos pendientes de las Lecciones 07–09 y los requisitos más amplios del curso permanecen enumerados en otras secciones.
+
+15. Alineación del código fuente de la Lección 06 y actualización de implementación remota (2026-12-03)
+Base de las fuentes: COMP2400 — Project: Adventure Game, Lesson 06 — Doors, Keys, and Locks, revisión 2026.11.30.2 (cargado el 2026-12-03). El contrato de aceptación de la lección requiere una única Iron Door compartida entre Gallery y Storage, una Iron Key compatible en Archive, apertura protegida, movimiento bloqueado mientras la puerta esté cerrada, conservación de la propiedad de la Key, visualización del estado de Door y el orden heredado de sintaxis/peligro del Grue.
+
+Secuencia de cambios y rama remota:
+- El punto de control verificado de la Lección 05 fue el commit b02ed5eeefe4057f9a87bb0ba58174508a5de1cb en la rama remota acumulativa existente lesson-10. Se creó una nueva rama remota lesson-06 a partir de ese punto.
+- Commit de implementación del proyecto: 7760e6db7423d1024e7662c67fb5dbae4ffdd635 (Lesson 06: align OPEN with ICommand contract).
+- El RTM se actualizó después del commit del proyecto en un commit documental separado en lesson-06.
+- El código fuente acumulativo ya contenía Door.cs, OpenCommand.cs, DoorTests.cs, la asociación compartida de Door en Room, la protección del movimiento en Player, la colocación de Iron Key y la integración de prioridad del Grue. Las funcionalidades posteriores existentes (IOpenable/TreasureChest, Lever, Goblin, Potion, Weapon y objetos ampliados) se conservaron en lugar de eliminarlas o reemplazarlas.
+
+Cambios del código fuente del proyecto en el commit de implementación de la Lección 06:
+- ICommand ahora declara public const string OPEN = "OPEN", junto con los demás verbos de comando.
+- Se eliminó la constante duplicada Program.OPEN. Program ya importa ICommand estáticamente, por lo que sus referencias OPEN existentes resuelven ICommand.OPEN sin añadir una segunda ruta de despacho de comandos.
+- OpenCommand.Verb ahora devuelve ICommand.OPEN.
+- DoorTests ahora afirma ICommand.OPEN para el verbo del comando y las comprobaciones de argumentos. La búsqueda en el repositorio no encontró referencias restantes a Program.OPEN.
+- Door, Room, Player, el registro de comandos, Program.ShowRoom, Program.PreviewExit y el coordinador centralizado del Grue no necesitaron cambios de comportamiento: el código fuente remoto ya satisface esas responsabilidades de la Lección 06. OpenCommand conserva la búsqueda acumulativa de IOpenable para que tanto Door como TreasureChest continúen utilizando OPEN.
+
+Trazabilidad de la implementación de la Lección 06:
+- Door es dueña de IsLocked e IsOpen y solo los cambia mediante TryOpen. Su Key requerida es una referencia de Item; la compatibilidad utiliza ReferenceEquals y la apertura exitosa no consume la Key.
+- Room.AttachDoor valida un pasaje recíproco existente y almacena la misma referencia de Door para ambas direcciones. GetDoor y FindDoor exponen la asociación sin duplicar el estado de Door.
+- Player.TryMove comprueba el destino y Door cerrada antes de cambiar ReturnDirection o CurrentRoom; la comprobación posterior del guardia Goblin permanece intacta.
+- Program crea una habitación Storage al EAST de Gallery, una Iron Door conectada a ese pasaje y una Iron Key colocada en Archive. Silver Coin, Ancient Map, Golden Key, Lever, Workshop, Goblin, Potion, Weapon, Inner Hall y Treasure Chest posteriores permanecen intactos.
+- OpenCommand realiza la búsqueda normal del objeto únicamente en Execute. Program valida la sintaxis del comando, aplica la regla central del Grue y solo después invoca Execute. Program.ShowRoom comprueba la iluminación antes de revelar el contenido de la habitación o el estado de Door.
+
+Cobertura automatizada existente relacionada con la Lección 06:
+- DoorTests.TryOpen_RequiresExactCarriedKeyAndDoesNotConsumeIt: la ausencia de Key y una Key parecida con el mismo nombre se rechazan; la Key exacta que lleva el jugador abre Door y permanece en el inventario.
+- DoorTests.UnlockedDoor_OpensWithoutAKey: una Door cerrada pero desbloqueada se abre sin Key.
+- DoorTests.AttachDoor_UsesOneReferenceAndRejectsConflicts y AttachDoor_RejectsMissingPassageWithoutMutation: las referencias recíprocas comparten una instancia y las conexiones inválidas no modifican parcialmente las habitaciones.
+- DoorTests.TryMove_RejectsClosedDoorWithoutChangingReturnDirection: una Door cerrada bloquea el movimiento sin cambiar CurrentRoom ni ReturnDirection; abrirla permite el recorrido hacia adelante y hacia atrás.
+- DoorTests.OpenCommand_UsesInheritedInterfaceAndArgumentRules: OPEN es un verbo ICommand válido y requiere el nombre de un objeto.
+- DoorTests.RoomDisplay_ShowsDoorButConcealsUnlitArchive: se muestra el estado de Door cuando es visible, mientras que el contenido de Archive sin iluminación permanece oculto.
+- GrueCommandTests.Door_UnlockAndRoundTrip_PreserveKeyAndDoorState y Open_GruePrecedesLookupButMalformedOpenIsSafe: la ruta integrada, la conservación de Key, OPEN repetido, la prioridad del Grue y OPEN mal formado seguro están cubiertos.
+
+Estado de verificación y seguimiento requerido:
+- El resultado dotnet test de 102/102 del usuario registrado en la sección 14 es anterior al commit del proyecto 7760e6d. Es evidencia histórica válida para el commit anterior, no una aprobación nueva de la rama lesson-06 actualizada.
+- No se afirma ninguna ejecución de dotnet build ni dotnet test para el commit 7760e6d. El entorno de ejecución actual no tenía disponible el SDK de .NET, por lo que la rama actual permanece IMPLEMENTADO—SIN VERIFICAR hasta que el usuario ejecute los comandos siguientes.
+- Después de sincronizar el repositorio local, ejecutar dotnet build y dotnet test. Registrar el total real de pruebas y sus resultados; no inferir un total nuevo a partir de la ejecución anterior de 102/102.
+- Completar la secuencia manual desde una partida nueva: GO EAST; GO EAST; OPEN IRON DOOR; TAKE LAMP; USE LAMP; GO NORTH; TAKE IRON KEY; GO SOUTH; OPEN IRON DOOR; INVENTORY; GO EAST; GO WEST; OPEN IRON DOOR; QUIT. Confirmar que la Door cerrada bloquea el segundo GO EAST, OPEN sin Key informa que está cerrada con llave, la Key exacta abre Door y permanece en el inventario, ambas direcciones recorren el mismo pasaje abierto y OPEN repetido informa que ya está abierta.
+- Completar la comprobación de Grue/sintaxis en una partida nueva separada: GO EAST; GO NORTH; OPEN IRON DOOR debe ser interrumpido por el Grue antes de la búsqueda normal; en otra partida nueva, GO EAST; GO NORTH; OPEN; GO SOUTH; QUIT debe rechazar la sintaxis mal formada de forma segura y permitir la retirada.
+- Nota histórica: las declaraciones de verificación pendiente anteriores describen el estado previo a la integración de la Lección 06 y quedan sustituidas por los resultados posteriores a la integración de la sección 16.
+
+16. Registro de verificación automatizada y manual posterior a la integración de la Lección 06 (2026-12-03)
+El usuario proporcionó evidencia reciente de verificación desde el proyecto acumulativo local después de integrar la Lección 06 en la rama remota lesson-10. El commit de integración es f0b1cefb79f8ca20cb1266c19039251eb06de302. Los comandos locales se ejecutaron desde la raíz del proyecto C:\Users\Bryan\AdventureGame1 en Windows con .NET 10.0.11.
+
+Verificación automatizada:
+- Comando: dotnet build.
+- Resultado: APROBADO. Tanto AdventureGame como AdventureGame.Tests se compilaron correctamente para net10.0.
+- Comando: dotnet test.
+- Resultado: APROBADO. Resumen xUnit: 102 pruebas en total, 102 aprobadas, 0 fallidas y 0 omitidas. La ejecución de pruebas terminó correctamente después de la integración de la Lección 06 y, por tanto, verifica el estado del código fuente OPEN/ICommand integrado.
+- Esta evidencia reciente posterior a la integración es distinta de la ejecución histórica de 102/102 de la sección 14, que precede a la refactorización de la constante OPEN/ICommand de la Lección 06.
+
+Comprobaciones manuales de aceptación de la Lección 06 observadas el 2026-12-03:
+1. Door cerrada bloquea el pasaje y requiere una Key — APROBADO. En una partida nueva, GO EAST entró en Gallery; un segundo GO EAST imprimió “The Iron Door is closed. You cannot pass.” y “You remain in Gallery.” OPEN IRON DOOR imprimió “The Iron Door is locked. You need its key.”
+2. Recoger Lamp y la Iron Key compatible, y luego abrir Door — APROBADO. TAKE LAMP y USE LAMP tuvieron éxito; GO NORTH entró en Archive, ahora visible; TAKE IRON KEY tuvo éxito; GO SOUTH regresó a Gallery; OPEN IRON DOOR imprimió “You unlock and open the Iron Door.” INVENTORY mostró tanto Lamp como Iron Key, lo que confirmó que Key no se consumió.
+3. Recorrer la misma Door abierta en ambas direcciones y repetir OPEN — APROBADO. GO EAST entró en Storage y mostró “WEST door: Iron Door (open)”; GO WEST regresó a Gallery y mostró “EAST door: Iron Door (open)”; OPEN IRON DOOR imprimió “The Iron Door is already open.” Un recorrido adicional GO EAST / GO WEST tuvo éxito, lo que confirmó que el pasaje abierto seguía siendo transitable en ambas direcciones.
+4. Rechazar un objeto inexistente y sintaxis OPEN mal formada — APROBADO. En una partida nueva en Gallery, OPEN MICROPHONE imprimió “There is no MICROPHONE to open in Gallery.” OPEN sin argumentos imprimió “Use OPEN followed by an object name.” LOOK confirmó que Iron Door seguía cerrada con llave; ninguno de los comandos rechazados cambió el estado de Door.
+5. Prioridad del Grue sobre un intento OPEN bien formado — APROBADO. En una partida nueva, GO EAST y GO NORTH entraron en Archive oscura; OPEN MICROPHONE imprimió “You reach for something in the darkness. Something reaches you first.” seguido de “A Grue devours you. You have been defeated.” La respuesta normal de búsqueda de objeto inexistente no apareció, lo que confirmó que el peligro precede a la búsqueda de objeto de OpenCommand.
+6. OPEN mal formado en la oscuridad permite retirada segura — APROBADO. En otra partida nueva separada, GO EAST y GO NORTH entraron en Archive oscura; OPEN sin argumentos imprimió “Use OPEN followed by an object name.” sin activar al Grue; GO SOUTH permitió que el jugador regresara de forma segura a Gallery.
+
+Nota de entrada:
+- Un comando intentado, inventury, fue rechazado como comando desconocido. El comando corregido inventory funcionó y mostró la Lamp y la Iron Key que llevaba el jugador. Fue un error de entrada del usuario, no un defecto del juego.
+
+Impacto sobre el estado de los requisitos de la Lección 06:
+- AGB-FR-014 pasa a IMPLEMENTADO—VERIFICADO: la rama integrada actual aprueba las pruebas automatizadas de llave exacta, Door compartida y movimiento bloqueado; las comprobaciones manuales confirmaron el bloqueo de Door cerrada, el mensaje de cerradura, la apertura correcta con la Key y la conservación de la propiedad de Key.
+- AGB-FR-015 pasa a IMPLEMENTADO—VERIFICADO: la rama integrada actual aprueba las regresiones de la interfaz OPEN y uso de Key; las comprobaciones manuales confirmaron que OPEN sin Key se rechaza, OPEN con la Key que lleva el jugador desbloquea Door y Key permanece en el inventario.
+- AGB-FR-016 pasa a IMPLEMENTADO—VERIFICADO: la rama integrada actual aprueba las pruebas de transición de estado de Door desbloqueada; las comprobaciones manuales confirmaron que OPEN repetido informa que ya está abierta y que el mismo pasaje permanece transitable en ambas direcciones.
+- AGB-FR-006 conserva IMPLEMENTADO—VERIFICADO con evidencia adicional de la Lección 06: un intento OPEN bien formado en Archive oscura es interrumpido por el Grue antes de la búsqueda de objeto, mientras que OPEN mal formado se rechaza antes del peligro y permite retirarse.
+- AGB-NFR-005 permanece PARCIAL. La compilación posterior a la integración y las pruebas automatizadas de 102/102 están verificadas, pero README.md todavía carece de instrucciones claras de configuración, compilación, pruebas y ejecución.
+- Las seis comprobaciones manuales de aceptación anteriores son APROBADOS observados y, junto con la compilación posterior a la integración y la ejecución de pruebas 102/102, cierran el trabajo de verificación documentado de la Lección 06.
+- Esto cierra únicamente la verificación de la Lección 06; no cierra todo el RTM del curso. Las comprobaciones pendientes de las Lecciones 07–09 y los requisitos más amplios del curso siguen enumerados en la sección 7.
+
+17. Registro de verificación de Levers y estado del mundo de la Lección 07 (2026-12-03)
+Este registro revisa la rama acumulativa lesson-10 y documenta la implementación y evidencia de verificación de la Lección 07 tal como existían antes de la refactorización de interfaz de la Lección 10 v1.8.0. Complementa las observaciones manuales históricas de la sección 11.2; no modifica esas observaciones ni afirma que se haya realizado juego manual adicional durante esta actualización del RTM. La API dedicada Room.Levers, PlaceLever y FindLever descrita a continuación es una versión histórica de la Lección 07 y está sustituida en la rama actual por Room.Interactables, PlaceInteractable y FindInteractable, como se documenta en la sección 21.
+
